@@ -1,0 +1,165 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Hóa đơn</h1>
+      @if (currentPeriod(); as p) {
+        <p class="muted">Tháng {{ p.month }}/{{ p.year }}</p>
+      }
+    </div>
+    <div class="head-actions">
+      <button class="btn btn--ghost" type="button" [disabled]="exporting() || !currentPeriod()" (click)="exportInvoices()">
+        {{ exporting() ? 'Đang xuất…' : 'Xuất danh sách' }}
+      </button>
+      <a class="btn" routerLink="/manager/invoices/new">Tạo hóa đơn tháng</a>
+    </div>
+  </header>
+
+  @if (exportFailed()) {
+    <p class="alert" role="alert">Chưa xuất được danh sách. Thử lại sau ít phút.</p>
+  }
+
+  @if (periods() !== null && periods()!.length === 0 && !failed()) {
+    <div class="card empty">
+      <p>Chưa có kỳ thu phí nào. Tạo hóa đơn tháng đầu tiên để bắt đầu.</p>
+    </div>
+  } @else {
+    @if (summary(); as s) {
+      <ul class="kpis" aria-label="Tóm tắt hóa đơn của kỳ">
+        <li class="card kpi">
+          <span class="muted">Tổng hóa đơn</span>
+          <strong class="kpi__value">{{ s.total }}</strong>
+        </li>
+        <li class="card kpi">
+          <span class="muted">Đã thanh toán</span>
+          <strong class="kpi__value">{{ s.paid }}</strong>
+        </li>
+        <li class="card kpi">
+          <span class="muted">Chờ thanh toán</span>
+          <strong class="kpi__value">{{ s.pending }}</strong>
+        </li>
+        <li class="card kpi">
+          <span class="muted">Quá hạn</span>
+          <strong class="kpi__value">{{ s.overdue }}</strong>
+        </li>
+      </ul>
+    }
+
+    <form class="filters" role="search" (submit)="$event.preventDefault()">
+      <label class="sr-only" for="inv-q">Tìm hóa đơn</label>
+      <input
+        #search
+        id="inv-q"
+        class="field__input filters__search"
+        type="search"
+        placeholder="Tìm theo mã căn hộ hoặc chủ hộ"
+        [value]="query().q"
+        (input)="onSearch(search.value)"
+      />
+
+      <label class="sr-only" for="inv-period">Kỳ</label>
+      <select #period id="inv-period" class="field__input filters__select" (change)="setPeriod(period.value)">
+        @for (p of periods() ?? []; track p.id) {
+          <option [value]="p.id" [selected]="query().periodId === p.id">Tháng {{ p.month }}/{{ p.year }}</option>
+        }
+      </select>
+
+      <label class="sr-only" for="inv-tower">Tòa</label>
+      <select #tower id="inv-tower" class="field__input filters__select" (change)="setTower(tower.value)">
+        <option value="">Tất cả tòa</option>
+        @for (t of towers(); track t.id) {
+          <option [value]="t.id" [selected]="query().towerId === t.id">{{ t.name }}</option>
+        }
+      </select>
+
+      <label class="sr-only" for="inv-status">Trạng thái</label>
+      <select #status id="inv-status" class="field__input filters__select" (change)="setStatus(status.value)">
+        <option value="">Mọi trạng thái</option>
+        @for (s of statusOptions; track s.value) {
+          <option [value]="s.value" [selected]="query().status === s.value">{{ s.label }}</option>
+        }
+      </select>
+    </form>
+
+    @if (failed()) {
+      <div class="alert alert--row" role="alert">
+        <span>Chưa tải được danh sách hóa đơn.</span>
+        <button class="btn btn--ghost" type="button" (click)="reload()">Tải lại</button>
+      </div>
+    } @else if (result(); as r) {
+      <div class="card card--table" [attr.aria-busy]="loading()">
+        @if (r.items.length) {
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Căn hộ</th>
+                  <th scope="col">Chủ hộ</th>
+                  <th scope="col">Kỳ</th>
+                  <th scope="col" class="num">Số tiền</th>
+                  <th scope="col">Hạn thanh toán</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col"><span class="sr-only">Thao tác</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (i of r.items; track i.id) {
+                  <tr>
+                    <td class="code">{{ i.apartmentCode }}</td>
+                    <td>{{ i.recipientName }}</td>
+                    <td>Tháng {{ i.month }}/{{ i.year }}</td>
+                    <td class="num">{{ formatVnd(i.totalAmount) }}</td>
+                    <td>{{ formatDate(i.dueDate) }}</td>
+                    <td><app-status-tag [status]="i.displayStatus" /></td>
+                    <td>
+                      <div class="actions">
+                        <a class="link" [routerLink]="['/manager/invoices', i.id]">Xem chi tiết</a>
+                        @if (canPay(i)) {
+                          <a class="link" [routerLink]="['/manager/invoices', i.id]" fragment="pay">
+                            Ghi nhận thanh toán
+                          </a>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="muted empty">Không có hóa đơn nào khớp bộ lọc.</p>
+        }
+      </div>
+
+      @if (range(); as rg) {
+        <nav class="pager" aria-label="Phân trang">
+          <p class="muted">Hiển thị {{ rg.from }} đến {{ rg.to }} trên {{ r.total }} hóa đơn</p>
+          <div class="pager__buttons">
+            <button class="page-number" type="button" aria-label="Trang trước" [disabled]="r.page <= 1" (click)="goToPage(r.page - 1)">
+              ‹
+            </button>
+            @for (page of pageNumbers(); track $index) {
+              @if (page === null) {
+                <span class="pager__ellipsis" aria-hidden="true">…</span>
+              } @else {
+                <button
+                  class="page-number"
+                  [class.page-number--active]="page === r.page"
+                  type="button"
+                  [attr.aria-current]="page === r.page ? 'page' : null"
+                  (click)="goToPage(page)"
+                >
+                  {{ page }}
+                </button>
+              }
+            }
+            <button class="page-number" type="button" aria-label="Trang sau" [disabled]="r.page >= lastPage()" (click)="goToPage(r.page + 1)">
+              ›
+            </button>
+          </div>
+        </nav>
+      }
+    } @else {
+      <p class="muted" role="status">Đang tải danh sách…</p>
+    }
+  }
+</div>

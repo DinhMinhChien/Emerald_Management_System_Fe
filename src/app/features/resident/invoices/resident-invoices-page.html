@@ -1,0 +1,62 @@
+<div class="page">
+  <header>
+    <h1>Hóa đơn của tôi</h1>
+  </header>
+
+  @if (failed()) {
+    <div class="alert alert--row" role="alert">
+      <span>Chưa tải được danh sách hóa đơn.</span>
+      <button class="btn btn--ghost" type="button" (click)="load()">Tải lại</button>
+    </div>
+  } @else if (invoices(); as rows) {
+    <section class="card" aria-labelledby="due-title">
+      @if (due(); as d) {
+        <h2 id="due-title" class="muted">Cần thanh toán · {{ d.label }}</h2>
+        <strong class="amount">{{ formatVnd(d.total) }}</strong>
+        <span class="muted">
+          Hạn thanh toán {{ formatDate(d.dueDate) }} · nộp trực tiếp tại Ban quản lý
+        </span>
+        @if (d.hasOverdue) {
+          <p class="alert" role="status">Có hóa đơn đã quá hạn. Vui lòng nộp sớm tại Ban quản lý.</p>
+        }
+      } @else {
+        <h2 id="due-title" class="muted">Cần thanh toán</h2>
+        <strong class="amount">0 đ</strong>
+        <span class="muted">Bạn không có hóa đơn nào cần nộp.</span>
+      }
+    </section>
+
+    <div class="card card--table">
+      @if (rows.length) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Kỳ</th>
+                <th scope="col" class="num">Số tiền</th>
+                <th scope="col">Hạn thanh toán</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Ngày thanh toán</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (i of rows; track i.id) {
+                <tr>
+                  <td>Tháng {{ i.month }}/{{ i.year }}</td>
+                  <td class="num">{{ formatVnd(i.totalAmount) }}</td>
+                  <td>{{ formatDate(i.dueDate) }}</td>
+                  <td><app-status-tag [status]="i.displayStatus" /></td>
+                  <td>{{ i.paidOn ? formatDate(i.paidOn) : '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted empty">Chưa có hóa đơn nào.</p>
+      }
+    </div>
+  } @else {
+    <p class="muted" role="status">Đang tải hóa đơn…</p>
+  }
+</div>

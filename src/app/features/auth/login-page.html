@@ -1,0 +1,50 @@
+<app-auth-layout>
+  <h1>Đăng nhập</h1>
+  <p class="muted">Tài khoản do Ban quản lý cấp.</p>
+
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    <div class="field">
+      <label class="field__label" for="username">Tên đăng nhập</label>
+      <input
+        id="username"
+        class="field__input"
+        type="text"
+        formControlName="username"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        [attr.aria-invalid]="showError('username') || null"
+        [attr.aria-describedby]="showError('username') ? 'username-error' : null"
+      />
+      @if (showError('username')) {
+        <p class="field__error" id="username-error">Nhập tên đăng nhập.</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="password">Mật khẩu</label>
+      <input
+        id="password"
+        class="field__input"
+        type="password"
+        formControlName="password"
+        autocomplete="current-password"
+        [attr.aria-invalid]="showError('password') || null"
+        [attr.aria-describedby]="showError('password') ? 'password-error' : null"
+      />
+      @if (showError('password')) {
+        <p class="field__error" id="password-error">Nhập mật khẩu.</p>
+      }
+    </div>
+
+    <button class="btn" type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Đang đăng nhập…' : 'Đăng nhập' }}
+    </button>
+  </form>
+
+  <p class="muted">Quên mật khẩu? Liên hệ Ban quản lý để được đặt lại.</p>
+</app-auth-layout>

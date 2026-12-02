@@ -1,0 +1,100 @@
+<app-dialog
+  heading="Thêm căn hộ"
+  subtitle="Căn mới có trạng thái Trống cho đến khi thêm chủ hộ"
+  [wide]="true"
+  (closed)="closed.emit()"
+>
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field__label" for="apt-tower">Tòa *</label>
+        <select
+          id="apt-tower"
+          class="field__input"
+          formControlName="towerId"
+          [attr.aria-invalid]="shown('towerId') || null"
+        >
+          <option value="">Chọn tòa</option>
+          @for (t of towers(); track t.id) {
+            <option [value]="t.id">{{ t.name }}</option>
+          }
+        </select>
+        @if (shown('towerId')) {
+          <p class="field__error">Chọn tòa.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="apt-floor">Tầng *</label>
+        <input
+          id="apt-floor"
+          class="field__input"
+          type="number"
+          min="1"
+          formControlName="floor"
+          [attr.aria-invalid]="shown('floor') || null"
+        />
+        @if (shown('floor')) {
+          <p class="field__error">Nhập số tầng (số nguyên từ 1).</p>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="apt-code">Mã căn hộ *</label>
+      <input
+        id="apt-code"
+        class="field__input"
+        type="text"
+        formControlName="code"
+        autocomplete="off"
+        placeholder="Ví dụ: A-1208"
+        [attr.aria-invalid]="shown('code') || null"
+      />
+      @if (shown('code')) {
+        <p class="field__error">
+          {{ form.controls.code.hasError('taken') ? 'Mã căn hộ này đã tồn tại.' : 'Nhập mã căn hộ.' }}
+        </p>
+      }
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field__label" for="apt-area">Diện tích (m²) *</label>
+        <input
+          id="apt-area"
+          class="field__input"
+          type="number"
+          min="1"
+          step="0.01"
+          formControlName="areaM2"
+          [attr.aria-invalid]="shown('areaM2') || null"
+        />
+        @if (shown('areaM2')) {
+          <p class="field__error">Nhập diện tích lớn hơn 0.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="apt-bedrooms">Phòng ngủ</label>
+        <input id="apt-bedrooms" class="field__input" type="number" min="0" formControlName="bedrooms" />
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="apt-bathrooms">Phòng vệ sinh</label>
+        <input id="apt-bathrooms" class="field__input" type="number" min="0" formControlName="bathrooms" />
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button class="btn btn--ghost" type="button" (click)="closed.emit()">Hủy</button>
+      <button class="btn" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Đang thêm…' : 'Thêm căn hộ' }}
+      </button>
+    </div>
+  </form>
+</app-dialog>

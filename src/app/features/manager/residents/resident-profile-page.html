@@ -1,0 +1,156 @@
+<div class="page">
+  <a class="link" routerLink="/manager/residents">← Danh sách cư dân</a>
+
+  @if (error(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  } @else if (resident(); as r) {
+    <header class="page-head">
+      <div class="title">
+        <h1>{{ r.fullName }}</h1>
+        <app-status-tag [status]="r.current ? 'RESIDING' : 'MOVED_AWAY'" />
+      </div>
+      <div class="actions">
+        @if (r.account?.status === 'ACTIVE') {
+          <button class="btn btn--ghost" type="button" (click)="dialog.set('reset')">Đặt lại mật khẩu</button>
+          <button class="btn btn--danger" type="button" (click)="dialog.set('lock')">Khóa tài khoản</button>
+        }
+        <button class="btn" type="button" (click)="dialog.set('edit')">Chỉnh sửa hồ sơ</button>
+      </div>
+    </header>
+
+    <div class="panels">
+      <section class="card" aria-labelledby="personal-title">
+        <h2 id="personal-title">Thông tin cá nhân</h2>
+        <dl class="facts">
+          <div>
+            <dt>Ngày sinh</dt>
+            <dd>{{ r.birthDate ? formatDate(r.birthDate) : '—' }}</dd>
+          </div>
+          <div>
+            <dt>Giới tính</dt>
+            <dd>{{ genderLabel(r) }}</dd>
+          </div>
+          <div>
+            <dt>Điện thoại</dt>
+            <dd>{{ r.phone ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd>{{ r.email ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>CCCD</dt>
+            <dd>{{ r.nationalIdMasked ?? '—' }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card" aria-labelledby="account-title">
+        <h2 id="account-title">Tài khoản</h2>
+        @if (r.account; as account) {
+          <dl class="facts">
+            <div>
+              <dt>Tên đăng nhập</dt>
+              <dd>{{ account.username }}</dd>
+            </div>
+            <div>
+              <dt>Trạng thái</dt>
+              <dd><app-status-tag [status]="account.status" /></dd>
+            </div>
+            <div>
+              <dt>Ngày cấp</dt>
+              <dd>{{ formatDate(account.createdOn) }}</dd>
+            </div>
+            <div>
+              <dt>Đăng nhập gần nhất</dt>
+              <dd>{{ account.lastLoginAt ? formatDateTime(account.lastLoginAt) : 'Chưa đăng nhập' }}</dd>
+            </div>
+          </dl>
+        } @else {
+          <p class="muted">Chưa có tài khoản đăng nhập. Chỉ chủ hộ mới có tài khoản.</p>
+        }
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="current-title">
+      <h2 id="current-title">Căn hộ hiện tại</h2>
+      @if (r.current; as c) {
+        <div class="current">
+          <p>
+            <strong>{{ c.apartmentCode }}</strong> · {{ c.towerName }}@if (c.floor !== null) {, tầng {{ c.floor }}}
+            <br />
+            <span class="muted">
+              {{ relationText(c) }} từ {{ formatDate(c.startDate) }}
+              @if (c.housemates.length) {
+                · cùng ở: {{ c.housemates.join(', ') }}
+              }
+            </span>
+          </p>
+          <a class="link" [routerLink]="['/manager/apartments', c.apartmentId]">Xem căn hộ</a>
+        </div>
+      } @else {
+        <p class="muted">Hiện không cư trú ở căn hộ nào.</p>
+      }
+    </section>
+
+    <h2>Lịch sử cư trú</h2>
+    <div class="card card--table">
+      @if (r.history.length) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Căn hộ</th>
+                <th scope="col">Quan hệ</th>
+                <th scope="col">Bắt đầu</th>
+                <th scope="col">Kết thúc</th>
+                <th scope="col">Lý do</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (h of r.history; track h.residencyId) {
+                <tr>
+                  <td>
+                    <a class="link" [routerLink]="['/manager/apartments', h.apartmentId]">{{ h.apartmentCode }}</a>
+                  </td>
+                  <td>{{ relationText(h) }}</td>
+                  <td>{{ formatDate(h.startDate) }}</td>
+                  <td>{{ h.endDate ? formatDate(h.endDate) : 'Hiện tại' }}</td>
+                  <td>{{ reasonText(h) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted empty">Chưa có lịch sử cư trú.</p>
+      }
+    </div>
+
+    @switch (dialog()) {
+      @case ('edit') {
+        <app-edit-resident-dialog [resident]="r" (closed)="dialog.set(null)" (saved)="onSaved($event)" />
+      }
+      @case ('reset') {
+        <app-account-action-dialog
+          action="reset"
+          [residentId]="r.id"
+          [residentName]="r.fullName"
+          (closed)="dialog.set(null)"
+          (done)="dialog.set(null)"
+        />
+      }
+      @case ('lock') {
+        <app-account-action-dialog
+          action="lock"
+          [residentId]="r.id"
+          [residentName]="r.fullName"
+          (closed)="dialog.set(null)"
+          (done)="onLocked()"
+        />
+      }
+    }
+  } @else {
+    <p class="muted" role="status">Đang tải hồ sơ…</p>
+  }
+</div>

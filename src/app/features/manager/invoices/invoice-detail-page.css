@@ -1,0 +1,97 @@
+.page {
+  font-size: 15px;
+}
+
+.page-head h1 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.page-head .muted {
+  font-size: 16px;
+}
+
+.card h2 {
+  font-size: 18px;
+}
+
+.data-table th {
+  font-size: 14px;
+}
+
+.data-table td {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font-size: 15px;
+}
+
+.side .field__label {
+  font-size: 14px;
+}
+
+.side .field__input {
+  font-size: 15px;
+}
+
+.side .muted,
+.side .callout {
+  font-size: 14px;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.panels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.column {
+  display: flex;
+  flex: 1 1 420px;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.side {
+  flex: 0 1 340px;
+}
+
+.total td {
+  font-weight: 600;
+}
+
+.amount {
+  font-size: 22px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px 12px;
+  margin: 0;
+}
+
+dt {
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+}

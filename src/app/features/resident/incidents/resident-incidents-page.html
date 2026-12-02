@@ -1,0 +1,65 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Yêu cầu sự cố</h1>
+      <p class="muted">Căn hộ này gửi lên Ban quản lý</p>
+    </div>
+    <button class="btn" type="button" (click)="creating.set(true)">+ Gửi yêu cầu mới</button>
+  </header>
+
+  @if (sentExists()) {
+    <div class="success" role="status">
+      <span>
+        Đã gửi yêu cầu. Ban quản lý sẽ tiếp nhận và cập nhật tiến độ cho bạn.
+        <a class="link" [routerLink]="['/resident/incidents', sentId()]">Xem yêu cầu vừa gửi</a>
+      </span>
+      <button class="text-button" type="button" (click)="dismissSent()">Đóng</button>
+    </div>
+  }
+
+  @if (failed()) {
+    <div class="alert alert--row" role="alert">
+      <span>Chưa tải được danh sách yêu cầu.</span>
+      <button class="btn btn--ghost" type="button" (click)="load()">Tải lại</button>
+    </div>
+  } @else if (incidents(); as rows) {
+    <div class="card card--table">
+      @if (rows.length) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Yêu cầu</th>
+                <th scope="col">Ngày gửi</th>
+                <th scope="col">Người phụ trách</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col"><span class="sr-only">Thao tác</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (i of rows; track i.id) {
+                <tr [class.highlight]="i.id === sentId()">
+                  <td class="title">{{ i.title }}</td>
+                  <td>{{ formatDate(i.createdAt) }}</td>
+                  <td>{{ assignee(i) }}</td>
+                  <td><app-status-tag [status]="i.status" /></td>
+                  <td>
+                    <a class="link" [routerLink]="['/resident/incidents', i.id]">Xem chi tiết</a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted empty">Bạn chưa gửi yêu cầu nào.</p>
+      }
+    </div>
+  } @else {
+    <p class="muted" role="status">Đang tải yêu cầu…</p>
+  }
+
+  @if (creating()) {
+    <app-submit-incident-dialog (closed)="creating.set(false)" (created)="onSent($event)" />
+  }
+</div>

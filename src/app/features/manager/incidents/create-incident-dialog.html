@@ -1,0 +1,159 @@
+<app-dialog
+  heading="Tạo yêu cầu thay cư dân"
+  subtitle="Dùng khi cư dân báo qua điện thoại hoặc trực tiếp. Yêu cầu vào thẳng trạng thái Đã tiếp nhận."
+  [wide]="true"
+  (closed)="closed.emit()"
+>
+  <form class="form create-incident-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field__label" for="inc-apartment">Căn hộ của người báo *</label>
+        <select
+          id="inc-apartment"
+          class="field__input"
+          formControlName="apartmentId"
+          [attr.aria-invalid]="shown('apartmentId') || null"
+        >
+          <option value="">Chọn căn hộ</option>
+          @for (a of options(); track a.id) {
+            <option [value]="a.id">{{ a.code }} · {{ a.towerName }}</option>
+          }
+        </select>
+        @if (optionsFailed()) {
+          <p class="field__error">Chưa tải được danh sách căn hộ.</p>
+        } @else if (shown('apartmentId')) {
+          <p class="field__error">Chọn căn hộ.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="inc-channel">Kênh tiếp nhận *</label>
+        <select id="inc-channel" class="field__input" formControlName="channel">
+          @for (c of channels; track c.value) {
+            <option [value]="c.value">{{ c.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="inc-reporter">Người báo *</label>
+      <select id="inc-reporter" class="field__input" formControlName="reporter">
+        @for (r of residents(); track r.id) {
+          <option [value]="r.residentId">{{ residentLabel(r) }}</option>
+        }
+        <option [value]="reporterOther">Khác (nhập tên)</option>
+      </select>
+    </div>
+
+    @if (otherReporter() || residents().length === 0) {
+      <div class="field">
+        <label class="field__label" for="inc-reporter-name">Tên người báo *</label>
+        <input
+          id="inc-reporter-name"
+          class="field__input"
+          type="text"
+          formControlName="reporterName"
+          autocomplete="off"
+          [attr.aria-invalid]="form.controls.reporterName.invalid && form.controls.reporterName.touched || null"
+        />
+        @if (form.controls.reporterName.invalid && form.controls.reporterName.touched) {
+          <p class="field__error">Nhập tên người báo.</p>
+        }
+      </div>
+    }
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field__label" for="inc-tower">Tòa</label>
+        <select id="inc-tower" class="field__input" formControlName="towerId">
+          <option value="">Không chọn</option>
+          @for (t of towers(); track t.id) {
+            <option [value]="t.id">{{ t.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="inc-area">Khu vực / hạng mục *</label>
+        <input
+          id="inc-area"
+          class="field__input"
+          type="text"
+          formControlName="areaText"
+          autocomplete="off"
+          placeholder="Ví dụ: hành lang tầng 12"
+          [attr.aria-invalid]="shown('areaText') || null"
+        />
+        @if (shown('areaText')) {
+          <p class="field__error">Nhập khu vực hoặc hạng mục.</p>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="inc-title">Tiêu đề *</label>
+      <input
+        id="inc-title"
+        class="field__input"
+        type="text"
+        formControlName="title"
+        autocomplete="off"
+        [attr.aria-invalid]="shown('title') || null"
+      />
+      @if (shown('title')) {
+        <p class="field__error">Nhập tiêu đề (tối đa 200 ký tự).</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="inc-description">Mô tả</label>
+      <textarea
+        id="inc-description"
+        class="field__input"
+        rows="3"
+        formControlName="description"
+        [attr.aria-invalid]="shown('description') || null"
+      ></textarea>
+      @if (shown('description')) {
+        <p class="field__error">Mô tả tối đa 255 ký tự.</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="inc-files">Ảnh đính kèm (tối đa {{ maxImages }} ảnh)</label>
+      <input
+        #picker
+        id="inc-files"
+        class="field__input"
+        type="file"
+        accept="image/*"
+        multiple
+        (change)="onFiles(picker)"
+      />
+      @if (fileError(); as message) {
+        <p class="field__error" role="alert">{{ message }}</p>
+      }
+      @if (files().length) {
+        <ul class="files">
+          @for (f of files(); track $index) {
+            <li>
+              <span>{{ f.name }}</span>
+              <button class="text-button" type="button" (click)="removeFile($index)">Bỏ</button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="dialog-actions">
+      <button class="btn btn--ghost" type="button" [disabled]="submitting()" (click)="closed.emit()">Hủy</button>
+      <button class="btn" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Đang tạo…' : 'Tạo yêu cầu' }}
+      </button>
+    </div>
+  </form>
+</app-dialog>

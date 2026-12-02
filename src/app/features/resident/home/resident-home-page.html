@@ -1,0 +1,91 @@
+<div class="page">
+  <header>
+    <h1>Xin chào, {{ auth.fullName() }}</h1>
+    <p class="muted">Căn hộ {{ auth.apartmentCode() }}</p>
+  </header>
+
+  @if (failed()) {
+    <div class="alert alert--row" role="alert">
+      <span>Chưa tải được thông tin trang chủ.</span>
+      <button class="btn btn--ghost" type="button" (click)="load()">Tải lại</button>
+    </div>
+  } @else if (home(); as h) {
+    <div class="panels">
+      <section class="card" aria-labelledby="invoice-title">
+        @if (h.currentInvoice; as inv) {
+          <div class="row">
+            <h2 id="invoice-title">Hóa đơn tháng {{ inv.month }}/{{ inv.year }}</h2>
+            <app-status-tag [status]="inv.displayStatus" />
+          </div>
+          <strong class="amount">{{ formatVnd(inv.totalAmount) }}</strong>
+          @if (isUnpaid(inv)) {
+            <span class="muted">Hạn thanh toán {{ formatDate(inv.dueDate) }}</span>
+            <span class="muted">Nộp tiền trực tiếp tại Ban quản lý.</span>
+          } @else if (inv.paidOn) {
+            <span class="muted">Đã thanh toán ngày {{ formatDate(inv.paidOn) }}. Không còn khoản cần nộp.</span>
+          }
+          <a class="link" routerLink="/resident/invoices">Xem tất cả hóa đơn</a>
+        } @else {
+          <h2 id="invoice-title">Hóa đơn</h2>
+          <p class="muted">Chưa có hóa đơn nào.</p>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="incident-title">
+        <h2 id="incident-title">Yêu cầu sự cố</h2>
+        @if (h.openIncidents.length) {
+          <ul class="rows">
+            @for (i of h.openIncidents; track i.id) {
+              <li class="row">
+                <a class="item" [routerLink]="['/resident/incidents', i.id]">{{ i.title }}</a>
+                <app-status-tag [status]="i.status" />
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">Không có yêu cầu nào đang xử lý.</p>
+        }
+        <div class="actions">
+          <button class="btn" type="button" (click)="creating.set(true)">Gửi yêu cầu mới</button>
+          <a class="link" routerLink="/resident/incidents">Xem tất cả</a>
+        </div>
+      </section>
+    </div>
+
+    <h2>Lịch sử hóa đơn</h2>
+    <div class="card card--table">
+      @if (h.recentInvoices.length) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Kỳ</th>
+                <th scope="col" class="num">Số tiền</th>
+                <th scope="col">Hạn thanh toán</th>
+                <th scope="col">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (i of h.recentInvoices; track i.id) {
+                <tr>
+                  <td>Tháng {{ i.month }}/{{ i.year }}</td>
+                  <td class="num">{{ formatVnd(i.totalAmount) }}</td>
+                  <td>{{ formatDate(i.dueDate) }}</td>
+                  <td><app-status-tag [status]="i.displayStatus" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted empty">Chưa có hóa đơn nào.</p>
+      }
+    </div>
+
+    @if (creating()) {
+      <app-submit-incident-dialog (closed)="creating.set(false)" (created)="onSent($event)" />
+    }
+  } @else {
+    <p class="muted" role="status">Đang tải…</p>
+  }
+</div>

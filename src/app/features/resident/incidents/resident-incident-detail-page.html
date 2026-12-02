@@ -1,0 +1,96 @@
+<div class="page">
+  <a class="link" routerLink="/resident/incidents">← Yêu cầu sự cố</a>
+
+  @if (error(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  } @else if (incident(); as inc) {
+    <header class="head">
+      <h1>{{ inc.title }}</h1>
+      <app-status-tag [status]="inc.status" />
+    </header>
+
+    <section class="card" aria-label="Nội dung yêu cầu">
+      <dl class="facts">
+        <div>
+          <dt>Khu vực</dt>
+          <dd>{{ inc.area }}</dd>
+        </div>
+        <div>
+          <dt>Người phụ trách</dt>
+          <dd>{{ inc.assigneeName ?? (inc.status === 'CANCELLED' ? '—' : 'Chưa phân công') }}</dd>
+        </div>
+      </dl>
+      <div>
+        <p class="lb">Mô tả</p>
+        <p>{{ inc.description ?? '—' }}</p>
+      </div>
+      @if (inc.attachments.length) {
+        <div>
+          <p class="lb">Ảnh đính kèm</p>
+          <div class="photos">
+            @for (a of inc.attachments; track a.id; let i = $index) {
+              <img class="thumb" [src]="a.url" [alt]="'Ảnh đính kèm ' + (i + 1)" />
+            }
+          </div>
+        </div>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="timeline-title">
+      <h2 id="timeline-title">Tiến độ</h2>
+      <ol class="timeline">
+        @for (step of timeline(); track step.id) {
+          <li [class.pending]="!step.done">{{ step.text }}</li>
+        }
+      </ol>
+    </section>
+
+    @switch (inc.status) {
+      @case ('NEW') {
+        @if (cancelError(); as message) {
+          <p class="alert" role="alert">{{ message }}</p>
+        }
+        <div class="inline">
+          @if (confirmingCancel()) {
+            <span>Hủy yêu cầu này? Không hoàn tác được.</span>
+            <button class="btn btn--danger" type="button" [disabled]="cancelling()" (click)="cancel()">
+              {{ cancelling() ? 'Đang hủy…' : 'Xác nhận hủy' }}
+            </button>
+            <button class="btn btn--ghost" type="button" [disabled]="cancelling()" (click)="confirmingCancel.set(false)">
+              Không
+            </button>
+          } @else {
+            <button class="btn btn--danger" type="button" (click)="cancel()">Hủy yêu cầu</button>
+            <p class="muted">Chỉ hủy được khi Ban quản lý chưa tiếp nhận.</p>
+          }
+        </div>
+      }
+      @case ('ACKNOWLEDGED') {
+        <p class="callout">Ban quản lý đã tiếp nhận yêu cầu này và sẽ cập nhật tiến độ cho bạn.</p>
+      }
+      @case ('IN_PROGRESS') {
+        <p class="callout">Ban quản lý đang xử lý yêu cầu này. Bạn sẽ thấy kết quả ở đây khi hoàn tất.</p>
+      }
+      @case ('CLOSED') {
+        <section class="card" aria-labelledby="result-title">
+          <h2 id="result-title">Kết quả xử lý của Ban quản lý</h2>
+          <p>{{ resultNote() ?? 'Yêu cầu đã được xử lý.' }}</p>
+        </section>
+        <section class="card" aria-labelledby="again-title">
+          <h2 id="again-title">Sự cố vẫn chưa hết?</h2>
+          <p class="muted">Gửi yêu cầu mới để Ban quản lý xử lý tiếp.</p>
+          <button class="btn start" type="button" (click)="creating.set(true)">Gửi yêu cầu mới</button>
+        </section>
+      }
+      @case ('CANCELLED') {
+        <p class="callout">{{ cancelText() }}</p>
+      }
+    }
+
+    @if (creating()) {
+      <app-submit-incident-dialog (closed)="creating.set(false)" (created)="onSent($event)" />
+    }
+  } @else {
+    <p class="muted" role="status">Đang tải yêu cầu…</p>
+  }
+</div>

@@ -1,0 +1,234 @@
+<div class="page">
+  <a class="link" routerLink="/manager/incidents">← Danh sách sự cố</a>
+
+  @if (error(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  } @else if (incident(); as inc) {
+    <header class="page-head">
+      <div class="title">
+        <h1>{{ inc.title }}</h1>
+        <app-status-tag [status]="inc.status" />
+      </div>
+    </header>
+
+    <dl class="facts">
+      <div>
+        <dt>Khu vực</dt>
+        <dd>{{ inc.area }}</dd>
+      </div>
+      <div>
+        <dt>Người báo</dt>
+        <dd>
+          {{ inc.reporterName }} · {{ inc.apartmentCode }} ·
+          {{ inc.channel === 'PORTAL' ? 'gửi qua cổng cư dân' : 'BQL nhập hộ (' + channelLabel[inc.channel].toLowerCase() + ')' }}
+        </dd>
+      </div>
+      <div>
+        <dt>Người phụ trách</dt>
+        <dd>{{ inc.assigneeName ?? (inc.status === 'CANCELLED' ? '—' : 'Chưa phân công') }}</dd>
+      </div>
+      <div>
+        <dt>Mô tả</dt>
+        <dd>{{ inc.description ?? '—' }}</dd>
+      </div>
+    </dl>
+
+    @if (inc.attachments.length) {
+      <section aria-labelledby="photos-title">
+        <h2 id="photos-title" class="sr-only">Ảnh đính kèm</h2>
+        <p class="lb">Ảnh đính kèm</p>
+        <div class="photos">
+          @for (a of inc.attachments; track a.id; let i = $index) {
+            <img class="thumb" [src]="a.url" [alt]="'Ảnh đính kèm ' + (i + 1)" />
+          }
+        </div>
+      </section>
+    }
+
+    <section class="card" aria-labelledby="timeline-title">
+      <h2 id="timeline-title">Tiến độ</h2>
+      <ol class="timeline">
+        @for (step of timeline(); track step.id) {
+          <li [class.pending]="!step.done">{{ step.text }}</li>
+        }
+      </ol>
+    </section>
+
+    @if (actionError(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    @switch (inc.status) {
+      @case ('NEW') {
+        <section class="card" aria-labelledby="ack-title">
+          <h2 id="ack-title">Tiếp nhận yêu cầu</h2>
+          <p class="muted">Xác nhận Ban quản lý đã nhận yêu cầu. Cư dân sẽ thấy trạng thái Đã tiếp nhận.</p>
+          <button class="btn start acknowledge-button" type="button" [disabled]="busy()" (click)="acknowledge()">
+            Tiếp nhận yêu cầu
+          </button>
+        </section>
+      }
+      @case ('ACKNOWLEDGED') {
+        <section class="card" aria-labelledby="start-title">
+          <h2 id="start-title">Bắt đầu xử lý</h2>
+          <div class="field">
+            <label class="field__label" for="assignee">Người phụ trách *</label>
+            <input
+              id="assignee"
+              class="field__input"
+              type="text"
+              [formControl]="assignee"
+              autocomplete="off"
+              placeholder="Nhập tên nhân viên hoặc nhà thầu"
+              [attr.aria-invalid]="assigneeMissing() || null"
+            />
+            @if (assigneeMissing()) {
+              <p class="field__error">Nhập người phụ trách trước khi bắt đầu xử lý.</p>
+            }
+          </div>
+          <button class="btn start" type="button" [disabled]="busy()" (click)="start()">Bắt đầu xử lý</button>
+        </section>
+      }
+      @case ('IN_PROGRESS') {
+        <section class="card" aria-labelledby="progress-title">
+          <h2 id="progress-title">Cập nhật trạng thái</h2>
+
+          <div class="field">
+            <label class="field__label" for="assignee-edit">Người phụ trách</label>
+            <div class="inline">
+              <input
+                id="assignee-edit"
+                class="field__input"
+                type="text"
+                [formControl]="assignee"
+                autocomplete="off"
+                [disabled]="true"
+              />
+              <button
+                class="btn btn--ghost"
+                type="button"
+                [disabled]="true"
+                (click)="changeAssignee()"
+              >
+                Đổi người phụ trách
+              </button>
+            </div>
+            <p class="muted">Tạm thời chưa hỗ trợ đổi người phụ trách.</p>
+            @if (assigneeMissing()) {
+              <p class="field__error">Người phụ trách không được để trống.</p>
+            }
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="result-note">Ghi chú kết quả xử lý</label>
+            <textarea
+              id="result-note"
+              class="field__input"
+              rows="2"
+              [formControl]="resultNote"
+              placeholder="Ví dụ: đã thay bóng đèn mới"
+            ></textarea>
+          </div>
+
+          @if (pending() === 'complete') {
+            <div class="confirm" role="group" aria-label="Xác nhận hoàn thành">
+              <span>Hoàn thành yêu cầu này? Sau khi đóng không mở lại được.</span>
+              <button class="btn" type="button" [disabled]="busy()" (click)="complete()">
+                {{ busy() ? 'Đang xử lý…' : 'Xác nhận hoàn thành' }}
+              </button>
+              <button class="btn btn--ghost" type="button" [disabled]="busy()" (click)="dismissPending()">Không</button>
+            </div>
+          } @else {
+            <div class="inline">
+              <button class="btn" type="button" [disabled]="busy()" (click)="complete()">Hoàn thành</button>
+              <button class="btn btn--ghost" type="button" [disabled]="busy()" (click)="revert()">
+                Quay lại Đã tiếp nhận
+              </button>
+            </div>
+          }
+        </section>
+      }
+      @case ('CLOSED') {
+        <section class="card" aria-labelledby="result-title">
+          <h2 id="result-title">Kết quả xử lý</h2>
+          <dl class="facts">
+            <div>
+              <dt>Ghi chú của Ban quản lý</dt>
+              <dd>{{ resultText() ?? '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+        <p class="callout">Chỉ xem. Yêu cầu đã hoàn tất.</p>
+      }
+      @case ('CANCELLED') {
+        <section class="card" aria-labelledby="cancel-info-title">
+          <h2 id="cancel-info-title">Thông tin hủy</h2>
+          <dl class="facts">
+            <div>
+              <dt>Lý do hủy</dt>
+              <dd>{{ cancelReasonText() }}</dd>
+            </div>
+            <div>
+              <dt>Hủy bởi</dt>
+              <dd>{{ cancelledBy() ?? '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+        <p class="callout">Chỉ xem. Yêu cầu đã hủy, không xử lý tiếp.</p>
+      }
+    }
+
+    @if (inc.status === 'NEW' || inc.status === 'ACKNOWLEDGED' || inc.status === 'IN_PROGRESS') {
+      <section class="card danger" aria-labelledby="cancel-title">
+        <h2 id="cancel-title">Hủy yêu cầu</h2>
+        <p class="muted">
+          Chỉ dùng khi gửi nhầm, trùng hoặc ngoài phạm vi. Cư dân sẽ thấy lý do. Không hủy được khi đã đóng.
+        </p>
+
+        <div class="inline">
+          <div class="field grow">
+            <label class="field__label" for="cancel-reason">Lý do hủy</label>
+            <select id="cancel-reason" class="field__input" [formControl]="cancelReason">
+              @for (r of cancelReasons; track r.value) {
+                <option [value]="r.value">{{ r.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        @if (cancelReason.value === 'OTHER') {
+          <div class="field">
+            <label class="field__label" for="cancel-note">Ghi chú *</label>
+            <input
+              id="cancel-note"
+              class="field__input"
+              type="text"
+              [formControl]="cancelNote"
+              autocomplete="off"
+              [attr.aria-invalid]="cancelNoteMissing() || null"
+            />
+            @if (cancelNoteMissing()) {
+              <p class="field__error">Nhập ghi chú khi chọn lý do Khác.</p>
+            }
+          </div>
+        }
+
+        @if (pending() === 'cancel') {
+          <div class="confirm" role="group" aria-label="Xác nhận hủy">
+            <span>Hủy yêu cầu này? Không hoàn tác được.</span>
+            <button class="btn btn--danger" type="button" [disabled]="busy()" (click)="cancel()">
+              {{ busy() ? 'Đang hủy…' : 'Xác nhận hủy' }}
+            </button>
+            <button class="btn btn--ghost" type="button" [disabled]="busy()" (click)="dismissPending()">Không</button>
+          </div>
+        } @else {
+          <button class="btn btn--danger start" type="button" [disabled]="busy()" (click)="cancel()">
+            Hủy yêu cầu
+          </button>
+        }
+      </section>
+    }
+  } @else {
+    <p class="muted" role="status">Đang tải yêu cầu…</p>
+  }
+</div>

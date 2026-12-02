@@ -1,0 +1,123 @@
+<header class="head">
+  <div>
+    <h1>Tổng quan chung cư</h1>
+    @if (subtitle()) {
+      <p class="muted">{{ subtitle() }}</p>
+    }
+  </div>
+  <a class="btn" routerLink="/manager/invoices/new">Tạo hóa đơn tháng</a>
+</header>
+
+@if (loading()) {
+  <p class="muted" role="status">Đang tải số liệu…</p>
+} @else if (failed()) {
+  <div class="alert alert--row" role="alert">
+    <span>Chưa tải được số liệu tổng quan.</span>
+    <button class="btn btn--ghost" type="button" (click)="load()">Tải lại</button>
+  </div>
+} @else if (data(); as d) {
+  <ul class="kpis" aria-label="Số liệu chính">
+    <li class="card kpi">
+      <span class="muted">Căn hộ có người ở</span>
+      <strong class="kpi__value">{{ d.occupancy.occupied }} / {{ d.occupancy.total }}</strong>
+      <span class="muted">Tỷ lệ lấp đầy {{ occupancyPercent() }}%</span>
+    </li>
+    <li class="card kpi">
+      <span class="muted">Đã thu tháng này</span>
+      @if (d.collection; as c) {
+        <strong class="kpi__value">{{ formatMillion(c.collectedAmount) }}</strong>
+        <span class="muted">{{ collectionPercent() }}% trên tổng phải thu</span>
+      } @else {
+        <strong class="kpi__value">—</strong>
+        <span class="muted">Chưa phát hành hóa đơn</span>
+      }
+    </li>
+    <li class="card kpi">
+      <span class="muted">Công nợ quá hạn</span>
+      <strong class="kpi__value">{{ d.overdue.apartmentCount }} căn</strong>
+      <span class="muted">
+        {{ d.overdue.amount === null ? '—' : formatMillion(d.overdue.amount) }} chưa thu
+      </span>
+    </li>
+    <li class="card kpi">
+      <span class="muted">Sự cố cần xử lý</span>
+      <strong class="kpi__value">{{ d.incidents.open }}</strong>
+      <span class="muted">{{ d.incidents.newCount }} chưa tiếp nhận · {{ d.incidents.inProgress }} đang xử lý</span>
+    </li>
+  </ul>
+
+  <div class="panels">
+    <section class="card" aria-labelledby="todo-title">
+      <h2 id="todo-title">Việc cần xử lý</h2>
+      <ul class="rows">
+        <li>
+          <a class="row" routerLink="/manager/invoices" [queryParams]="{ status: 'PENDING' }">
+            <span>Hóa đơn chờ thanh toán</span>
+            <strong>{{ d.pending.pendingInvoices }}</strong>
+          </a>
+        </li>
+        <li>
+          <a class="row" routerLink="/manager/invoices" [queryParams]="{ status: 'OVERDUE' }">
+            <span>Hóa đơn quá hạn cần nhắc</span>
+            <strong>{{ d.pending.overdueInvoices }}</strong>
+          </a>
+        </li>
+        <li>
+          <a class="row" routerLink="/manager/incidents" [queryParams]="{ status: 'NEW' }">
+            <span>Yêu cầu sự cố chưa tiếp nhận</span>
+            <strong>{{ d.pending.newIncidents }}</strong>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="incidents-title">
+      <h2 id="incidents-title">Sự cố mới</h2>
+      @if (d.recentIncidents.length) {
+        <ul class="rows">
+          @for (item of d.recentIncidents; track item.id) {
+            <li class="row row--static">
+              <span>
+                {{ item.title }}<br />
+                <span class="muted">{{ item.area }}</span>
+              </span>
+              <app-status-tag [status]="item.status" />
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">Chưa có yêu cầu sự cố nào.</p>
+      }
+    </section>
+  </div>
+
+  <section class="card card--table" aria-labelledby="invoices-title">
+    <h2 id="invoices-title">Hóa đơn gần đây</h2>
+    @if (d.recentInvoices.length) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Căn hộ</th>
+              <th scope="col">Cư dân</th>
+              <th scope="col" class="num">Số tiền</th>
+              <th scope="col">Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (inv of d.recentInvoices; track inv.id) {
+              <tr>
+                <td>{{ inv.apartmentCode }}</td>
+                <td>{{ inv.residentName }}</td>
+                <td class="num">{{ formatVnd(inv.totalAmount) }}</td>
+                <td><app-status-tag [status]="inv.displayStatus" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="muted">Chưa có hóa đơn nào.</p>
+    }
+  </section>
+}

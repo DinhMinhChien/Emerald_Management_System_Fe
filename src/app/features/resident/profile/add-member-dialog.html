@@ -1,0 +1,96 @@
+<app-dialog
+  heading="Thêm thành viên"
+  [subtitle]="'Người đang ở cùng bạn trong căn hộ ' + apartmentCode()"
+  (closed)="closed.emit()"
+>
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    <div class="field">
+      <label class="field__label" for="mem-name">Họ tên *</label>
+      <input
+        id="mem-name"
+        class="field__input"
+        type="text"
+        formControlName="fullName"
+        autocomplete="off"
+        [attr.aria-invalid]="shown('fullName') || null"
+      />
+      @if (shown('fullName')) {
+        <p class="field__error">Nhập họ tên.</p>
+      }
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field__label" for="mem-relation">Quan hệ với chủ hộ *</label>
+        <select id="mem-relation" class="field__input" formControlName="relation">
+          @for (r of relations; track r.value) {
+            <option [value]="r.value">{{ r.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="mem-gender">Giới tính</label>
+        <select id="mem-gender" class="field__input" formControlName="gender">
+          <option value="">Không nêu</option>
+          <option value="MALE">Nam</option>
+          <option value="FEMALE">Nữ</option>
+          <option value="OTHER">Khác</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field__label" for="mem-birth">Ngày sinh</label>
+        <input id="mem-birth" class="field__input" type="date" formControlName="birthDate" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="mem-phone">Điện thoại</label>
+        <input
+          id="mem-phone"
+          class="field__input"
+          type="tel"
+          formControlName="phone"
+          autocomplete="off"
+          placeholder="Không bắt buộc"
+          [attr.aria-invalid]="shown('phone') || null"
+        />
+        @if (shown('phone')) {
+          <p class="field__error">Số điện thoại gồm 9 đến 15 số.</p>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="mem-cccd">CCCD</label>
+      <input
+        id="mem-cccd"
+        class="field__input"
+        type="text"
+        inputmode="numeric"
+        formControlName="nationalId"
+        autocomplete="off"
+        placeholder="Không bắt buộc"
+        [attr.aria-invalid]="shown('nationalId') || null"
+      />
+      @if (shown('nationalId')) {
+        <p class="field__error">CCCD gồm 12 số (hoặc CMND 9 số).</p>
+      }
+    </div>
+
+    <p class="callout">
+      Thành viên không có tài khoản đăng nhập. Thành viên được tính là cư dân đang cư trú ngay sau khi thêm.
+    </p>
+
+    <div class="dialog-actions">
+      <button class="btn btn--ghost" type="button" [disabled]="submitting()" (click)="closed.emit()">Hủy</button>
+      <button class="btn" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Đang thêm…' : 'Thêm thành viên' }}
+      </button>
+    </div>
+  </form>
+</app-dialog>

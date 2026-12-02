@@ -1,0 +1,66 @@
+.page {
+  gap: 20px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.page h1 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.page h2 {
+  font-size: 16px;
+}
+
+.page .muted {
+  font-size: 15px;
+}
+
+section.card {
+  gap: 14px;
+  padding: 20px;
+}
+
+.amount {
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.empty {
+  padding: 16px 10px;
+}
+
+.alert--row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.data-table th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font-size: 14px;
+}
+
+.data-table td {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  font-size: 15px;
+}
+
+.data-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.data-table th,
+.data-table td {
+  width: 20%;
+}
+
+.data-table th:nth-child(2),
+.data-table td:nth-child(2) {
+  text-align: left;
+}

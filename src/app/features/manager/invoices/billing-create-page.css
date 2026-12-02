@@ -1,0 +1,110 @@
+ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.page > .link {
+  font-size: 15px;
+}
+
+.page-head h1 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.page-head .muted,
+.pager > .muted,
+.footer > .muted {
+  font-size: 15px;
+}
+
+.head {
+  align-items: flex-end;
+}
+
+.head-fields .field__label {
+  font-size: 14px;
+}
+
+.head-fields .field__input {
+  font-size: 15px;
+}
+
+.head-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(150px, 220px));
+  gap: 12px;
+}
+
+.panels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.panels h2 {
+  font-size: 20px;
+}
+
+.tariffs {
+  font-size: 15px;
+}
+
+.side .muted {
+  font-size: 14px;
+}
+
+.grow {
+  flex: 1 1 320px;
+}
+
+.side {
+  flex: 0 1 280px;
+}
+
+.tariffs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.count {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.code {
+  font-weight: 600;
+}
+
+.pager,
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pager__buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.data-table th {
+  font-size: 14px;
+}
+
+.data-table td {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  font-size: 15px;
+}
+
+.footer > .btn,
+.dialog-actions .btn {
+  padding: 12px 20px;
+  font-size: 16px;
+}

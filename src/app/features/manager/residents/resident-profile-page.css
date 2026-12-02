@@ -1,0 +1,85 @@
+.page {
+  font-size: 15px;
+}
+
+.page-head h1 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.actions .btn {
+  padding: 10px 16px;
+  font-size: 15px;
+}
+
+.card h2,
+.page > h2 {
+  font-size: 18px;
+}
+
+.facts dt,
+.data-table th {
+  font-size: 14px;
+}
+
+.facts dd,
+.data-table td,
+.current {
+  font-size: 15px;
+}
+
+.current .muted {
+  font-size: 14px;
+}
+
+.title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.panels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.panels > .card {
+  flex: 1 1 320px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px 12px;
+  margin: 0;
+}
+
+dt {
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+}
+
+.current {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.empty {
+  padding: 16px 10px;
+}

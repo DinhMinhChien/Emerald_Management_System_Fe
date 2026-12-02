@@ -1,0 +1,117 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Cư dân</h1>
+      @if (result(); as r) {
+        <p class="muted">{{ r.total }} cư dân đang cư trú</p>
+      }
+    </div>
+    <button class="btn" type="button" (click)="adding.set(true)">+ Thêm chủ hộ</button>
+  </header>
+
+  <form class="filters" role="search" (submit)="$event.preventDefault()">
+    <label class="sr-only" for="resident-q">Tìm cư dân</label>
+    <input
+      #search
+      id="resident-q"
+      class="field__input filters__search"
+      type="search"
+      placeholder="Tìm theo tên, số điện thoại"
+      [value]="query().q"
+      (input)="onSearch(search.value)"
+    />
+  </form>
+
+  @if (failed()) {
+    <div class="alert alert--row" role="alert">
+      <span>Chưa tải được danh sách cư dân.</span>
+      <button class="btn btn--ghost" type="button" (click)="reload()">Tải lại</button>
+    </div>
+  } @else if (result(); as r) {
+    <div class="card card--table" [attr.aria-busy]="loading()">
+      @if (r.items.length) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Họ tên</th>
+                <th scope="col">Căn hộ</th>
+                <th scope="col">Quan hệ với chủ hộ</th>
+                <th scope="col">Điện thoại</th>
+                <th scope="col">Tài khoản</th>
+                <th scope="col"><span class="sr-only">Thao tác</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of r.items; track p.id) {
+                <tr>
+                  <td [class.name--head]="p.role === 'HEAD'">{{ p.fullName }}</td>
+                  <td>
+                    <a class="link" [routerLink]="['/manager/apartments', p.apartmentId]">{{ p.apartmentCode }}</a>
+                  </td>
+                  <td>
+                    @if (p.role === 'HEAD') {
+                      <app-status-tag status="HEAD" />
+                    } @else {
+                      {{ relationLabel(p) }}
+                    }
+                  </td>
+                  <td>{{ p.phone ?? '—' }}</td>
+                  <td>
+                    @if (p.accountStatus; as account) {
+                      <app-status-tag [status]="account" />
+                    } @else {
+                      Không có
+                    }
+                  </td>
+                  <td>
+                    <a class="link" [routerLink]="['/manager/residents', p.id]">Xem hồ sơ</a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty">
+          <p>Không có cư dân nào khớp từ khóa.</p>
+        </div>
+      }
+    </div>
+
+    @if (range(); as rg) {
+      <nav class="pager" aria-label="Phân trang">
+        <p class="muted">Hiển thị {{ rg.from }} đến {{ rg.to }} trên {{ r.total }} cư dân</p>
+        <div class="pager__buttons">
+          <button class="page-number" type="button" aria-label="Trang trước" [disabled]="r.page <= 1" (click)="goToPage(r.page - 1)">
+            ‹
+          </button>
+          @for (page of pageNumbers(); track $index) {
+            @if (page === null) {
+              <span class="pager__ellipsis" aria-hidden="true">…</span>
+            } @else {
+              <button
+                class="page-number"
+                [class.page-number--active]="page === r.page"
+                type="button"
+                [attr.aria-current]="page === r.page ? 'page' : null"
+                (click)="goToPage(page)"
+              >
+                {{ page }}
+              </button>
+            }
+          }
+          <button class="page-number" type="button" aria-label="Trang sau" [disabled]="r.page >= lastPage()" (click)="goToPage(r.page + 1)">
+            ›
+          </button>
+        </div>
+      </nav>
+    }
+  } @else {
+    <p class="muted" role="status">Đang tải danh sách…</p>
+  }
+
+  @if (adding()) {
+    <app-add-head-dialog (closed)="adding.set(false)" (created)="onCreated($event)" />
+  }
+</div>

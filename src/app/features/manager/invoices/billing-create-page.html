@@ -1,0 +1,160 @@
+<div class="page">
+  <a class="link" routerLink="/manager/invoices">← Danh sách hóa đơn</a>
+
+  <header class="page-head head">
+    <div>
+      <h1>Tạo hóa đơn tháng</h1>
+      <p class="muted">Tính tự động theo diện tích và số xe. Phát hành ngay khi bấm nút.</p>
+    </div>
+
+    <form class="head-fields" [formGroup]="form" novalidate>
+      <div class="field">
+        <label class="field__label" for="bill-month">Tháng *</label>
+        <select id="bill-month" class="field__input" formControlName="month">
+          @for (m of months()?.months ?? []; track optionKey(m)) {
+            <option [value]="optionKey(m)">{{ optionLabel(m) }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="bill-due">Hạn thanh toán *</label>
+        <input id="bill-due" class="field__input" type="date" formControlName="dueDate" />
+      </div>
+    </form>
+  </header>
+
+  @if (monthsFailed()) {
+    <p class="alert" role="alert">Chưa tải được danh sách tháng. Tải lại trang.</p>
+  } @else if (months(); as available) {
+    @if (!available.defaultMonth && available.months.length === 0) {
+      <p class="callout">Không còn tháng nào để tạo hóa đơn.</p>
+    }
+  }
+
+  <div class="panels">
+    <section class="card grow" aria-labelledby="tariff-title">
+      <h2 id="tariff-title">Đơn giá áp dụng</h2>
+      @if (tariffs(); as t) {
+        <ul class="tariffs">
+          <li>Phí quản lý: {{ formatVnd(t.management) }} / căn</li>
+          <li>
+            Phí dịch vụ:
+            @for (tier of t.service; track tier.tierName; let last = $last) {
+              {{ tier.tierName }} {{ formatVnd(tier.amount) }}
+              ({{ tier.maxAreaM2 === null ? 'từ ' + tier.minAreaM2 + ' m²' : tier.minAreaM2 + ' đến dưới ' + tier.maxAreaM2 + ' m²' }}){{ last ? '' : ' · ' }}
+            }
+          </li>
+          <li>Phí gửi xe: xe máy {{ formatVnd(t.parkingMotorbike) }}, ô tô {{ formatVnd(t.parkingCar) }}</li>
+        </ul>
+      } @else {
+        <p class="muted">Chưa tải được đơn giá.</p>
+      }
+    </section>
+
+    <section class="card side" aria-labelledby="count-title">
+      <h2 id="count-title">Sẽ phát hành</h2>
+      @if (preview(); as p) {
+        <strong class="count">{{ p.invoiceCount }} hóa đơn</strong>
+        <p class="muted">Bỏ qua {{ p.skippedCount }} căn Trống</p>
+      } @else {
+        <p class="muted" role="status">Đang tính…</p>
+      }
+    </section>
+  </div>
+
+  @if (previewFailed()) {
+    <p class="alert" role="alert">Chưa tính được bảng xem trước. Thử đổi tháng hoặc tải lại trang.</p>
+  } @else if (preview(); as p) {
+    <div class="card card--table" [attr.aria-busy]="previewLoading()">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Căn hộ</th>
+              <th scope="col">Diện tích</th>
+              <th scope="col">Mức dịch vụ</th>
+              <th scope="col" class="num">Phí quản lý</th>
+              <th scope="col" class="num">Phí dịch vụ</th>
+              <th scope="col" class="num">Phí gửi xe</th>
+              <th scope="col" class="num">Tổng</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of p.rows.items; track row.apartmentId) {
+              <tr>
+                <td class="code">{{ row.apartmentCode }}</td>
+                <td>{{ row.areaM2 }} m²</td>
+                <td>{{ row.serviceTierName }}</td>
+                <td class="num">{{ formatVnd(row.managementFee) }}</td>
+                <td class="num">{{ formatVnd(row.serviceFee) }}</td>
+                <td class="num">{{ formatVnd(row.parkingFee) }}</td>
+                <td class="num">{{ formatVnd(row.total) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    @if (range(); as rg) {
+      <nav class="pager" aria-label="Phân trang">
+        <p class="muted">Hiển thị {{ rg.from }} đến {{ rg.to }} trên {{ p.rows.total }} căn</p>
+        <div class="pager__buttons">
+          <button class="page-number" type="button" aria-label="Trang trước" [disabled]="p.rows.page <= 1" (click)="goToPage(p.rows.page - 1)">
+            ‹
+          </button>
+          @for (page of pageNumbers(); track $index) {
+            @if (page === null) {
+              <span class="pager__ellipsis" aria-hidden="true">…</span>
+            } @else {
+              <button
+                class="page-number"
+                [class.page-number--active]="page === p.rows.page"
+                type="button"
+                [attr.aria-current]="page === p.rows.page ? 'page' : null"
+                (click)="goToPage(page)"
+              >
+                {{ page }}
+              </button>
+            }
+          }
+          <button class="page-number" type="button" aria-label="Trang sau" [disabled]="p.rows.page >= lastPage()" (click)="goToPage(p.rows.page + 1)">
+            ›
+          </button>
+        </div>
+      </nav>
+    }
+  }
+
+  <div class="footer">
+    <p class="muted">Phát hành xong hóa đơn bị khóa. Nếu sai, hủy hóa đơn rồi phát hành lại.</p>
+    <button class="btn" type="button" [disabled]="!canPublish() || submitting()" (click)="error.set(null); confirming.set(true)">
+      Phát hành {{ preview()?.invoiceCount ?? 0 }} hóa đơn
+    </button>
+  </div>
+
+  @if (confirming()) {
+    <app-dialog
+      heading="Phát hành hóa đơn"
+      [subtitle]="'Tháng ' + monthLabel()"
+      (closed)="confirming.set(false)"
+    >
+      @if (error(); as message) {
+        <p class="alert" role="alert">{{ message }}</p>
+      }
+      <p>
+        Phát hành <strong>{{ preview()?.invoiceCount }} hóa đơn</strong> tháng {{ monthLabel() }}, hạn thanh toán
+        <strong>{{ formatDate(form.controls.dueDate.value) }}</strong>? Hóa đơn phát hành xong bị khóa, không sửa
+        trực tiếp được.
+      </p>
+      <div class="dialog-actions">
+        <button class="btn btn--ghost" type="button" [disabled]="submitting()" (click)="confirming.set(false)">
+          Hủy
+        </button>
+        <button class="btn" type="button" [disabled]="submitting()" (click)="publish()">
+          {{ submitting() ? 'Đang phát hành…' : 'Phát hành' }}
+        </button>
+      </div>
+    </app-dialog>
+  }
+</div>
