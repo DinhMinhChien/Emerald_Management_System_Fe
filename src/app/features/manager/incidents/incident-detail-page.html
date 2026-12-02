@@ -11,39 +11,40 @@
       </div>
     </header>
 
-    <dl class="facts">
-      <div>
-        <dt>Khu vực</dt>
-        <dd>{{ inc.area }}</dd>
-      </div>
-      <div>
-        <dt>Người báo</dt>
-        <dd>
-          {{ inc.reporterName }} · {{ inc.apartmentCode }} ·
-          {{ inc.channel === 'PORTAL' ? 'gửi qua cổng cư dân' : 'BQL nhập hộ (' + channelLabel[inc.channel].toLowerCase() + ')' }}
-        </dd>
-      </div>
-      <div>
-        <dt>Người phụ trách</dt>
-        <dd>{{ inc.assigneeName ?? (inc.status === 'CANCELLED' ? '—' : 'Chưa phân công') }}</dd>
-      </div>
-      <div>
-        <dt>Mô tả</dt>
-        <dd>{{ inc.description ?? '—' }}</dd>
-      </div>
-    </dl>
-
-    @if (inc.attachments.length) {
-      <section aria-labelledby="photos-title">
-        <h2 id="photos-title" class="sr-only">Ảnh đính kèm</h2>
-        <p class="lb">Ảnh đính kèm</p>
-        <div class="photos">
-          @for (a of inc.attachments; track a.id; let i = $index) {
-            <img class="thumb" [src]="a.url" [alt]="'Ảnh đính kèm ' + (i + 1)" />
-          }
+    <section class="card incident-info" aria-label="Thông tin sự cố">
+      <dl class="facts">
+        <div class="fact">
+          <dt>Khu vực</dt>
+          <dd>{{ inc.area }}</dd>
         </div>
-      </section>
-    }
+        <div class="fact fact--reporter">
+          <dt>Người báo</dt>
+          <dd>
+            {{ inc.reporterName }} · {{ inc.apartmentCode }} ·
+            {{ inc.channel === 'PORTAL' ? 'gửi qua cổng cư dân' : 'BQL nhập hộ (' + channelLabel[inc.channel].toLowerCase() + ')' }}
+          </dd>
+        </div>
+        <div class="fact">
+          <dt>Người phụ trách</dt>
+          <dd>{{ inc.assigneeName ?? (inc.status === 'CANCELLED' ? '—' : 'Chưa phân công') }}</dd>
+        </div>
+        <div class="fact fact--description">
+          <dt>Mô tả</dt>
+          <dd>{{ inc.description ?? '—' }}</dd>
+        </div>
+      </dl>
+
+      @if (inc.attachments.length) {
+        <section class="attachments" aria-labelledby="photos-title">
+          <h2 id="photos-title" class="lb">Ảnh đính kèm</h2>
+          <div class="photos">
+            @for (a of inc.attachments; track a.id; let i = $index) {
+              <img class="thumb" [src]="a.url" [alt]="'Ảnh đính kèm ' + (i + 1)" />
+            }
+          </div>
+        </section>
+      }
+    </section>
 
     <section class="card" aria-labelledby="timeline-title">
       <h2 id="timeline-title">Tiến độ</h2>
@@ -167,10 +168,6 @@
             <div>
               <dt>Lý do hủy</dt>
               <dd>{{ cancelReasonText() }}</dd>
-            </div>
-            <div>
-              <dt>Hủy bởi</dt>
-              <dd>{{ cancelledBy() ?? '—' }}</dd>
             </div>
           </dl>
         </section>

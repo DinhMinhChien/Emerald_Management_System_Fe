@@ -48,10 +48,6 @@ ul {
   font-size: 20px;
 }
 
-.tariffs {
-  font-size: 15px;
-}
-
 .side .muted {
   font-size: 14px;
 }
@@ -64,10 +60,22 @@ ul {
   flex: 0 1 280px;
 }
 
-.tariffs {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.tariff-table {
+  min-width: 520px;
+}
+
+.tariff-table th,
+.tariff-table td {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+.tariff-table .fee-name {
+  font-weight: 600;
+}
+
+.tariff-table .num {
+  white-space: nowrap;
 }
 
 .count {

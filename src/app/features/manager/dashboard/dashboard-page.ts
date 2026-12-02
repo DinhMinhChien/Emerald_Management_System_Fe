@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
-import { formatMillion, formatVnd } from '../../../core/format';
+import { formatVnd } from '../../../core/format';
 import { StatusTag } from '../../../shared/status-tag';
 import { DashboardResponse } from './dashboard.models';
 import { DashboardService } from './dashboard.service';
@@ -22,14 +22,6 @@ export class DashboardPage {
   protected readonly failed = signal(false);
 
   protected readonly formatVnd = formatVnd;
-  protected readonly formatMillion = formatMillion;
-
-  protected readonly subtitle = computed(() => {
-    const d = this.data();
-    if (!d) return '';
-    const total = `${d.occupancy.total} căn hộ`;
-    return d.period ? `Tháng ${d.period.month}/${d.period.year} · ${total}` : total;
-  });
 
   protected readonly occupancyPercent = computed(() => {
     const o = this.data()?.occupancy;

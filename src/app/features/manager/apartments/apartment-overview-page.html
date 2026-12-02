@@ -26,11 +26,37 @@
       </dl>
     </section>
 
-    <section class="card card--side" aria-labelledby="vehicles-title">
+    <section class="card card--side vehicles-card" aria-labelledby="vehicles-title">
       <h2 id="vehicles-title">Phương tiện</h2>
-      <p class="line"><span>Xe máy</span><strong>{{ a.vehicles.motorbike.used }} / {{ a.vehicles.motorbike.max }}</strong></p>
-      <p class="line"><span>Ô tô</span><strong>{{ a.vehicles.car.used }} / {{ a.vehicles.car.max }}</strong></p>
-      <a class="link" routerLink="../vehicles">Xem chi tiết</a>
+      <div class="vehicle-quotas">
+        <div class="quota">
+          <p class="quota__head">
+            <span>Xe máy</span>
+            <strong>{{ a.vehicles.motorbike.used }} / {{ a.vehicles.motorbike.max }}</strong>
+          </p>
+          <div
+            class="quota__track"
+            role="img"
+            [attr.aria-label]="'Xe máy: ' + a.vehicles.motorbike.used + ' / ' + a.vehicles.motorbike.max"
+          >
+            <span [style.width.%]="quotaPercent(a.vehicles.motorbike.used, a.vehicles.motorbike.max)"></span>
+          </div>
+        </div>
+        <div class="quota">
+          <p class="quota__head">
+            <span>Ô tô</span>
+            <strong>{{ a.vehicles.car.used }} / {{ a.vehicles.car.max }}</strong>
+          </p>
+          <div
+            class="quota__track"
+            role="img"
+            [attr.aria-label]="'Ô tô: ' + a.vehicles.car.used + ' / ' + a.vehicles.car.max"
+          >
+            <span [style.width.%]="quotaPercent(a.vehicles.car.used, a.vehicles.car.max)"></span>
+          </div>
+        </div>
+      </div>
+      <a class="link details-link" routerLink="../vehicles">Xem chi tiết <span aria-hidden="true">→</span></a>
     </section>
   </div>
 
