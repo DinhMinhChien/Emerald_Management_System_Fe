@@ -1,0 +1,67 @@
+.page-head h1 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.page-head .muted,
+.pager > .muted {
+  font-size: 18px;
+}
+
+.page-head > .btn {
+  padding: 12px 32px;
+  font-size: 16px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.filters .field__input {
+  font-size: 15px;
+}
+
+.filters__search {
+  width: 280px;
+  max-width: 100%;
+}
+
+.name--head {
+  font-weight: 600;
+}
+
+.empty {
+  padding: 24px 10px;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pager__buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.alert--row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.data-table th {
+  font-size: 14px;
+}
+
+.data-table td {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font-size: 15px;
+}

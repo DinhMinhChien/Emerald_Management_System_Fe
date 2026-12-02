@@ -1,0 +1,66 @@
+@if (store.apartment(); as a) {
+  <ul class="kpis" aria-label="Tóm tắt hóa đơn">
+    <li class="card kpi">
+      <span class="muted">Công nợ hiện tại</span>
+      <strong class="kpi__value">{{ formatVnd(a.outstandingAmount) }}</strong>
+    </li>
+    <li class="card kpi">
+      <span class="muted">Hóa đơn quá hạn</span>
+      <strong class="kpi__value">{{ overdueCount() }}</strong>
+    </li>
+    <li class="card kpi">
+      <span class="muted">Đã thanh toán năm nay</span>
+      <strong class="kpi__value">{{ paidThisYear() }} hóa đơn</strong>
+    </li>
+  </ul>
+
+  @if (failed()) {
+    <p class="alert" role="alert">Chưa tải được danh sách hóa đơn.</p>
+  } @else if (invoices(); as rows) {
+    <div class="card card--table">
+      @if (rows.length) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Kỳ</th>
+                <th scope="col" class="num">Số tiền</th>
+                <th scope="col">Ngày phát hành</th>
+                <th scope="col">Hạn thanh toán</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Ngày thanh toán</th>
+                <th scope="col"><span class="sr-only">Thao tác</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (i of rows; track i.id) {
+                <tr>
+                  <td>Tháng {{ i.month }}/{{ i.year }}</td>
+                  <td class="num">{{ formatVnd(i.totalAmount) }}</td>
+                  <td>{{ formatDate(i.issuedOn) }}</td>
+                  <td>{{ formatDate(i.dueDate) }}</td>
+                  <td><app-status-tag [status]="i.displayStatus" /></td>
+                  <td>{{ i.paidOn ? formatDate(i.paidOn) : '—' }}</td>
+                  <td>
+                    <div class="actions">
+                      <a class="link" [routerLink]="['/manager/invoices', i.id]">Xem chi tiết</a>
+                      @if (i.displayStatus === 'PENDING' || i.displayStatus === 'OVERDUE') {
+                        <a class="link" [routerLink]="['/manager/invoices', i.id]" fragment="pay"
+                          >Ghi nhận thanh toán</a
+                        >
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted empty">Căn hộ này chưa có hóa đơn.</p>
+      }
+    </div>
+  } @else {
+    <p class="muted" role="status">Đang tải hóa đơn…</p>
+  }
+}

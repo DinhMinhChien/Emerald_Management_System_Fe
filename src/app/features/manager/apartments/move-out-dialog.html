@@ -1,0 +1,141 @@
+<app-dialog heading="Ghi nhận chuyển đi" [subtitle]="subtitle()" (closed)="closed.emit()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    @if (needsNewHead()) {
+      <p class="callout">
+        {{ residency().fullName }} là chủ hộ. Chọn chủ hộ mới trước khi ghi nhận chuyển đi.
+      </p>
+      <div class="field">
+        <label class="field__label" for="mo-head">Chủ hộ mới *</label>
+        <select id="mo-head" class="field__input" formControlName="newHeadResidentId">
+          @for (r of staying(); track r.id) {
+            <option [value]="r.residentId">{{ r.fullName }} · {{ relationText(r) }}</option>
+          }
+        </select>
+      </div>
+
+      @if (needsAccount()) {
+        <section class="card" aria-labelledby="mo-account-title">
+          <h3 id="mo-account-title">{{ newHead()?.fullName }} chưa có tài khoản</h3>
+          <p class="muted">Chủ hộ phải có tài khoản đăng nhập. Tạo tài khoản cho chủ hộ mới.</p>
+          <div class="form-row">
+            <div class="field">
+              <label class="field__label" for="mo-username">Tên đăng nhập *</label>
+              <input
+                id="mo-username"
+                class="field__input"
+                type="text"
+                formControlName="username"
+                autocomplete="off"
+                autocapitalize="none"
+                [attr.aria-invalid]="shown('username') || null"
+              />
+              @if (shown('username')) {
+                <p class="field__error">Nhập tên đăng nhập.</p>
+              }
+            </div>
+            <div class="field">
+              <label class="field__label" for="mo-password">Mật khẩu tạm thời *</label>
+              <input
+                id="mo-password"
+                class="field__input"
+                type="text"
+                formControlName="temporaryPassword"
+                autocomplete="off"
+                [attr.aria-invalid]="shown('temporaryPassword') || null"
+              />
+              @if (shown('temporaryPassword')) {
+                <p class="field__error">Mật khẩu cần ít nhất 8 ký tự.</p>
+              }
+            </div>
+          </div>
+          <button
+            class="btn btn--ghost"
+            type="button"
+            style="align-self: flex-start"
+            (click)="generatePassword()"
+          >
+            Tạo ngẫu nhiên
+          </button>
+        </section>
+      }
+    } @else if (isHead() && isLastPerson()) {
+      <p class="callout">
+        Đây là người cuối cùng trong căn. Sau khi ghi nhận chuyển đi, căn chuyển sang Trống.
+      </p>
+    }
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field__label" for="mo-date">Ngày chuyển đi *</label>
+        <input
+          id="mo-date"
+          class="field__input"
+          type="date"
+          formControlName="endDate"
+          [min]="residency().startDate"
+        />
+      </div>
+      <div class="field">
+        <label class="field__label" for="mo-reason">Lý do *</label>
+        <select id="mo-reason" class="field__input" formControlName="endReason">
+          @for (r of reasons; track r.value) {
+            <option [value]="r.value">{{ r.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (vehiclesFailed()) {
+      <p class="alert" role="alert">
+        Chưa tải được thẻ xe của {{ residency().fullName }}. Đóng hộp thoại rồi thử lại.
+      </p>
+    } @else if (vehicles(); as list) {
+      @if (list.length) {
+        <section class="card" aria-labelledby="mo-vehicles-title">
+          <h3 id="mo-vehicles-title">Phương tiện đang dùng thẻ</h3>
+          @for (v of list; track v.id) {
+            <div class="field">
+              <label class="field__label" [attr.for]="'mo-veh-' + v.id">
+                Thẻ {{ v.cardNumber }} · {{ typeLabel(v) }} ({{ v.plateNumber }})
+              </label>
+              <select
+                [id]="'mo-veh-' + v.id"
+                class="field__input"
+                [formControl]="vehicleForm.controls[v.id]"
+              >
+                <option value="REVOKE">Thu hồi thẻ</option>
+                @for (r of staying(); track r.id) {
+                  <option [value]="r.residentId">Chuyển cho {{ r.fullName }}</option>
+                }
+              </select>
+            </div>
+          }
+          <p class="muted">Phí gửi xe được tính lại từ kỳ hóa đơn sau.</p>
+        </section>
+      }
+    } @else {
+      <p class="muted" role="status">Đang tải thẻ xe…</p>
+    }
+
+    @if (!isHead()) {
+      <p class="muted">
+        {{ residency().fullName }} không còn được tính là cư dân đang cư trú của căn này sau khi ghi nhận.
+      </p>
+    }
+
+    <div class="dialog-actions">
+      <button class="btn btn--ghost" type="button" (click)="closed.emit()">Hủy</button>
+      <button
+        class="btn"
+        type="submit"
+        [disabled]="submitting() || vehicles() === null || vehiclesFailed()"
+      >
+        {{ submitting() ? 'Đang ghi nhận…' : 'Ghi nhận chuyển đi' }}
+      </button>
+    </div>
+  </form>
+</app-dialog>

@@ -1,0 +1,168 @@
+<app-dialog
+  heading="Thêm chủ hộ"
+  subtitle="Tạo hồ sơ chủ hộ và tài khoản đăng nhập cho cư dân"
+  [large]="true"
+  (closed)="closed.emit()"
+>
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    <div class="field">
+      <label class="field__label" for="head-name">Họ tên *</label>
+      <input
+        id="head-name"
+        class="field__input"
+        type="text"
+        formControlName="fullName"
+        autocomplete="off"
+        [attr.aria-invalid]="shown('fullName') || null"
+      />
+      @if (shown('fullName')) {
+        <p class="field__error">Nhập họ tên.</p>
+      }
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field__label" for="head-birth">Ngày sinh</label>
+        <input id="head-birth" class="field__input" type="date" formControlName="birthDate" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="head-gender">Giới tính</label>
+        <select id="head-gender" class="field__input" formControlName="gender">
+          <option value="">Không nêu</option>
+          <option value="MALE">Nam</option>
+          <option value="FEMALE">Nữ</option>
+          <option value="OTHER">Khác</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field__label" for="head-phone">Số điện thoại *</label>
+        <input
+          id="head-phone"
+          class="field__input"
+          type="tel"
+          formControlName="phone"
+          autocomplete="off"
+          [attr.aria-invalid]="shown('phone') || null"
+        />
+        @if (shown('phone')) {
+          <p class="field__error">Nhập số điện thoại hợp lệ (9 đến 15 số).</p>
+        }
+      </div>
+      <div class="field">
+        <label class="field__label" for="head-email">Email</label>
+        <input
+          id="head-email"
+          class="field__input"
+          type="email"
+          formControlName="email"
+          autocomplete="off"
+          [attr.aria-invalid]="shown('email') || null"
+        />
+        @if (shown('email')) {
+          <p class="field__error">Email chưa đúng định dạng.</p>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="head-cccd">CCCD</label>
+      <input
+        id="head-cccd"
+        class="field__input"
+        type="text"
+        inputmode="numeric"
+        formControlName="nationalId"
+        autocomplete="off"
+        [attr.aria-invalid]="shown('nationalId') || null"
+      />
+      @if (shown('nationalId')) {
+        <p class="field__error">CCCD gồm 12 số (hoặc CMND 9 số).</p>
+      }
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field__label" for="head-apartment">Căn hộ (chưa có chủ hộ) *</label>
+        <select
+          id="head-apartment"
+          class="field__input"
+          formControlName="apartmentId"
+          [attr.aria-invalid]="shown('apartmentId') || null"
+        >
+          <option value="">Chọn căn hộ</option>
+          @for (a of options(); track a.id) {
+            <option [value]="a.id">{{ a.code }} · {{ a.towerName }}</option>
+          }
+        </select>
+        @if (optionsFailed()) {
+          <p class="field__error">Chưa tải được danh sách căn hộ.</p>
+        } @else if (shown('apartmentId')) {
+          <p class="field__error">Chọn căn hộ.</p>
+        } @else if (options()?.length === 0) {
+          <p class="field__error">Tất cả căn hộ đã có chủ hộ.</p>
+        }
+      </div>
+      <div class="field">
+        <label class="field__label" for="head-start">Ngày bắt đầu cư trú *</label>
+        <input id="head-start" class="field__input" type="date" formControlName="startDate" />
+      </div>
+    </div>
+
+    <section class="card" aria-labelledby="head-account-title">
+      <h3 id="head-account-title">Tài khoản đăng nhập</h3>
+      <div class="form-row">
+        <div class="field">
+          <label class="field__label" for="head-username">Tên đăng nhập *</label>
+          <input
+            id="head-username"
+            class="field__input"
+            type="text"
+            formControlName="username"
+            autocomplete="off"
+            autocapitalize="none"
+            [attr.aria-invalid]="shown('username') || null"
+          />
+          @if (shown('username')) {
+            <p class="field__error">
+              {{ form.controls.username.hasError('taken') ? 'Tên đăng nhập này đã tồn tại.' : 'Nhập tên đăng nhập.' }}
+            </p>
+          }
+        </div>
+        <div class="field">
+          <label class="field__label" for="head-password">Mật khẩu tạm thời *</label>
+          <input
+            id="head-password"
+            class="field__input"
+            type="text"
+            formControlName="temporaryPassword"
+            autocomplete="off"
+            [attr.aria-invalid]="shown('temporaryPassword') || null"
+          />
+          @if (shown('temporaryPassword')) {
+            <p class="field__error">Mật khẩu cần ít nhất 8 ký tự.</p>
+          }
+        </div>
+      </div>
+      <button class="btn btn--ghost" type="button" style="align-self: flex-start" (click)="generatePassword()">
+        Tạo ngẫu nhiên
+      </button>
+      <p class="muted">
+        Cư dân phải đổi mật khẩu ở lần đăng nhập đầu tiên. Gửi thông tin này cho cư dân sau khi tạo.
+      </p>
+    </section>
+
+    <div class="dialog-actions">
+      <button class="btn btn--ghost" type="button" (click)="closed.emit()">Hủy</button>
+      <button class="btn" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Đang tạo…' : 'Tạo chủ hộ và tài khoản' }}
+      </button>
+    </div>
+  </form>
+</app-dialog>

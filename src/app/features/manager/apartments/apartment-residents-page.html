@@ -1,0 +1,89 @@
+@if (store.apartment(); as a) {
+  <ul class="kpis" aria-label="Tóm tắt căn hộ">
+    <li class="card kpi">
+      <span class="muted">Diện tích</span>
+      <strong class="kpi__value">{{ a.areaM2 }} m²</strong>
+    </li>
+    <li class="card kpi">
+      <span class="muted">Phòng ngủ</span>
+      <strong class="kpi__value">{{ a.bedrooms }}</strong>
+    </li>
+    <li class="card kpi">
+      <span class="muted">Phòng vệ sinh</span>
+      <strong class="kpi__value">{{ a.bathrooms }}</strong>
+    </li>
+    <li class="card kpi">
+      <span class="muted">Đang cư trú</span>
+      <strong class="kpi__value">{{ count() }} người</strong>
+    </li>
+  </ul>
+
+  <h2>Cư dân đang cư trú</h2>
+  @if (failed()) {
+    <p class="alert" role="alert">Chưa tải được danh sách cư dân.</p>
+  } @else if (residents(); as rows) {
+    <div class="card card--table">
+      @if (rows.length) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Họ tên</th>
+                <th scope="col">Quan hệ</th>
+                <th scope="col">Điện thoại</th>
+                <th scope="col">Bắt đầu cư trú</th>
+                <th scope="col">Tài khoản</th>
+                <th scope="col"><span class="sr-only">Thao tác</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of rows; track r.id) {
+                <tr>
+                  <td [class.name--head]="r.role === 'HEAD'">{{ r.fullName }}</td>
+                  <td>
+                    @if (r.role === 'HEAD') {
+                      <app-status-tag status="HEAD" />
+                    } @else {
+                      {{ relationLabel(r) }}
+                    }
+                  </td>
+                  <td>{{ r.phone ?? '—' }}</td>
+                  <td>{{ formatDate(r.startDate) }}</td>
+                  <td>
+                    @if (r.accountStatus; as account) {
+                      <app-status-tag [status]="account" />
+                    } @else {
+                      Không có
+                    }
+                  </td>
+                  <td>
+                    <div class="actions">
+                    <a class="link" [routerLink]="['/manager/residents', r.residentId]">Xem hồ sơ</a>
+                    <button class="text-button" type="button" (click)="movingOut.set(r)">
+                      Ghi nhận chuyển đi
+                    </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted empty">Căn hộ này chưa có cư dân.</p>
+      }
+    </div>
+  } @else {
+    <p class="muted" role="status">Đang tải danh sách cư dân…</p>
+  }
+
+  @if (movingOut(); as person) {
+    <app-move-out-dialog
+      [residency]="person"
+      [apartment]="a"
+      [residents]="residents() ?? []"
+      (closed)="movingOut.set(null)"
+      (done)="onMovedOut()"
+    />
+  }
+}

@@ -1,0 +1,64 @@
+.page {
+  gap: 20px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.page-head h1 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.page-head .muted {
+  font-size: 16px;
+}
+
+.page-head > .btn {
+  padding: 12px 28px;
+  font-size: 16px;
+}
+
+.success {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--brand);
+  background: #e4f3ed;
+  border: 1px solid #b9ddcc;
+  border-radius: var(--radius);
+}
+
+.title {
+  font-weight: 600;
+}
+
+.highlight td {
+  background: #f3faf6;
+}
+
+.empty {
+  padding: 16px 10px;
+}
+
+.alert--row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.data-table th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font-size: 14px;
+}
+
+.data-table td {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  font-size: 15px;
+}

@@ -1,0 +1,96 @@
+<app-dialog heading="Thêm phương tiện" [subtitle]="subtitle()" (closed)="closed.emit()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+    @if (quotaFull()) {
+      <p class="alert" role="alert">
+        Căn hộ đã đủ hạn mức {{ typeName() }} ({{ selectedQuota().used }} / {{ selectedQuota().max }}). Không thể thêm.
+      </p>
+    }
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field__label" for="veh-type">Loại xe *</label>
+        <select id="veh-type" class="field__input" formControlName="type">
+          @for (o of typeOptions; track o.value) {
+            <option [value]="o.value">{{ o.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="veh-plate">Biển số *</label>
+        <input
+          id="veh-plate"
+          class="field__input"
+          type="text"
+          formControlName="plateNumber"
+          autocomplete="off"
+          [attr.aria-invalid]="shown('plateNumber') || null"
+        />
+        @if (shown('plateNumber')) {
+          <p class="field__error">Nhập biển số.</p>
+        }
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field__label" for="veh-card">Số thẻ *</label>
+        <input
+          id="veh-card"
+          class="field__input"
+          type="text"
+          formControlName="cardNumber"
+          autocomplete="off"
+          placeholder="Ví dụ: T-0500"
+          [attr.aria-invalid]="shown('cardNumber') || null"
+        />
+        @if (shown('cardNumber')) {
+          <p class="field__error">Nhập số thẻ.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="veh-issued">Ngày cấp thẻ *</label>
+        <input
+          id="veh-issued"
+          class="field__input"
+          type="date"
+          formControlName="issuedAt"
+          [attr.aria-invalid]="shown('issuedAt') || null"
+        />
+        @if (shown('issuedAt')) {
+          <p class="field__error">Chọn ngày cấp thẻ.</p>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="veh-user">Người sử dụng *</label>
+      <select
+        id="veh-user"
+        class="field__input"
+        formControlName="userResidentId"
+        [attr.aria-invalid]="shown('userResidentId') || null"
+      >
+        @for (r of residents(); track r.id) {
+          <option [value]="r.residentId">{{ residentLabel(r) }}</option>
+        }
+      </select>
+      @if (shown('userResidentId')) {
+        <p class="field__error">Chọn người sử dụng.</p>
+      }
+    </div>
+
+    <p class="muted">Phí gửi xe được tính vào hóa đơn kỳ sau.</p>
+
+    <div class="dialog-actions">
+      <button class="btn btn--ghost" type="button" (click)="closed.emit()">Hủy</button>
+      <button class="btn" type="submit" [disabled]="submitting() || quotaFull()">
+        {{ submitting() ? 'Đang thêm…' : 'Thêm phương tiện' }}
+      </button>
+    </div>
+  </form>
+</app-dialog>

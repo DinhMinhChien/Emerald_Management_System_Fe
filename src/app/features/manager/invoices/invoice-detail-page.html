@@ -1,0 +1,169 @@
+<div class="page">
+  <a class="link" routerLink="/manager/invoices">← Danh sách hóa đơn</a>
+
+  @if (error(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  } @else if (invoice(); as inv) {
+    <header class="page-head">
+      <div>
+        <div class="title">
+          <h1>Hóa đơn tháng {{ inv.month }} · {{ inv.apartmentCode }}</h1>
+          <app-status-tag [status]="inv.displayStatus" />
+        </div>
+        <p class="muted">
+          {{ inv.recipientName }} · {{ inv.towerName }} · Phát hành {{ formatDate(inv.issuedOn) }} · Hạn thanh toán
+          {{ formatDate(inv.dueDate) }}
+        </p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn--ghost" type="button" (click)="print('invoice')">In hóa đơn</button>
+        @if (inv.displayStatus === 'PAID') {
+          <button class="btn btn--ghost" type="button" (click)="print('receipt')">In biên lai</button>
+        }
+        @if (canAct()) {
+          <button class="btn btn--danger" type="button" (click)="voiding.set(true)">Hủy hóa đơn</button>
+        }
+      </div>
+    </header>
+
+    @if (printError(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    <div class="panels">
+      <div class="column">
+        <section class="card" aria-labelledby="items-title">
+          <h2 id="items-title">Các khoản phí</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Khoản</th>
+                  <th scope="col">Cách tính</th>
+                  <th scope="col" class="num">Thành tiền</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of inv.items; track item.name) {
+                  <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.description }}</td>
+                    <td class="num">{{ formatVnd(item.amount) }}</td>
+                  </tr>
+                }
+                <tr class="total">
+                  <td colspan="2">Tổng cộng</td>
+                  <td class="num">{{ formatVnd(inv.totalAmount) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        @if (inv.payment; as payment) {
+          <section class="card" aria-labelledby="payment-title">
+            <h2 id="payment-title">Thông tin thanh toán</h2>
+            <dl class="facts">
+              <div>
+                <dt>Ngày thu</dt>
+                <dd>{{ formatDate(payment.paidOn) }}</dd>
+              </div>
+              <div>
+                <dt>Người ghi nhận</dt>
+                <dd>{{ payment.receivedBy }}</dd>
+              </div>
+              <div>
+                <dt>Ghi chú</dt>
+                <dd>{{ payment.note ?? '—' }}</dd>
+              </div>
+            </dl>
+          </section>
+        }
+
+        @if (inv.voided; as v) {
+          <section class="card" aria-labelledby="void-title">
+            <h2 id="void-title">Thông tin hủy</h2>
+            <dl class="facts">
+              <div>
+                <dt>Lý do</dt>
+                <dd>{{ voidReasonLabel(v.reason) }}</dd>
+              </div>
+              <div>
+                <dt>Ghi chú</dt>
+                <dd>{{ v.note ?? '—' }}</dd>
+              </div>
+              <div>
+                <dt>Ngày hủy</dt>
+                <dd>{{ formatDateTime(v.voidedAt) }}</dd>
+              </div>
+            </dl>
+          </section>
+        }
+      </div>
+
+      @if (canAct()) {
+        <section class="card side" id="pay" aria-labelledby="pay-title">
+          <h2 id="pay-title">Ghi nhận thanh toán</h2>
+
+          @if (payError(); as message) {
+            <p class="alert" role="alert">{{ message }}</p>
+          }
+
+          <form class="form" [formGroup]="form" (ngSubmit)="pay()" novalidate>
+            <div class="field">
+              <span class="field__label">Số tiền thu</span>
+              <strong class="amount">{{ formatVnd(inv.totalAmount) }}</strong>
+              <span class="muted">Tính tự động theo tổng hóa đơn</span>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="pay-date">Ngày thu *</label>
+              <input
+                id="pay-date"
+                class="field__input"
+                type="date"
+                formControlName="paidOn"
+                [attr.aria-invalid]="form.controls.paidOn.invalid || null"
+              />
+              @if (form.controls.paidOn.invalid && form.controls.paidOn.touched) {
+                <p class="field__error">Chọn ngày thu.</p>
+              }
+            </div>
+
+            <div class="field">
+              <span class="field__label">Hình thức</span>
+              <span>Tiền mặt</span>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="pay-note">Ghi chú</label>
+              <input
+                id="pay-note"
+                class="field__input"
+                type="text"
+                formControlName="note"
+                autocomplete="off"
+                placeholder="Không bắt buộc"
+              />
+            </div>
+
+            <button class="btn" type="submit" [disabled]="submitting()">
+              {{ submitting() ? 'Đang ghi nhận…' : 'Ghi nhận và in biên lai' }}
+            </button>
+          </form>
+
+          <p class="callout">
+            Cư dân thanh toán đủ cả hóa đơn, không thu từng phần. Hóa đơn đã phát hành không sửa trực tiếp: nếu sai,
+            hủy hóa đơn (bắt buộc nhập lý do) rồi phát hành lại.
+          </p>
+        </section>
+      }
+    </div>
+
+    @if (voiding()) {
+      <app-void-invoice-dialog [invoice]="inv" (closed)="voiding.set(false)" (voided)="onVoided($event)" />
+    }
+  } @else {
+    <p class="muted" role="status">Đang tải hóa đơn…</p>
+  }
+</div>

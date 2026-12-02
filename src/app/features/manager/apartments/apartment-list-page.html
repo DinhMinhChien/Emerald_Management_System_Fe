@@ -1,0 +1,138 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Căn hộ</h1>
+      @if (result(); as r) {
+        <p class="muted">{{ r.total }} căn</p>
+      }
+    </div>
+    <button class="btn" type="button" (click)="adding.set(true)">+ Thêm căn hộ</button>
+  </header>
+
+  <form class="filters" role="search" (submit)="$event.preventDefault()">
+    <label class="sr-only" for="q">Tìm căn hộ</label>
+    <input
+      #search
+      id="q"
+      class="field__input filters__search"
+      type="search"
+      placeholder="Tìm theo mã căn hộ hoặc chủ hộ"
+      [value]="query().q"
+      (input)="onSearch(search.value)"
+    />
+
+    <label class="sr-only" for="tower">Tòa</label>
+    <select
+      #tower
+      id="tower"
+      class="field__input filters__select"
+      (change)="setTower(tower.value)"
+    >
+      <option value="">Tất cả tòa</option>
+      @for (t of towers(); track t.id) {
+        <option [value]="t.id" [selected]="query().towerId === t.id">{{ t.name }}</option>
+      }
+    </select>
+
+    <label class="sr-only" for="status">Trạng thái</label>
+    <select
+      #status
+      id="status"
+      class="field__input filters__select"
+      (change)="setStatus(status.value)"
+    >
+      <option value="">Mọi trạng thái</option>
+      @for (s of statusOptions; track s.value) {
+        <option [value]="s.value" [selected]="query().status === s.value">{{ s.label }}</option>
+      }
+    </select>
+  </form>
+
+  @if (failed()) {
+    <div class="alert alert--row" role="alert">
+      <span>Chưa tải được danh sách căn hộ.</span>
+      <button class="btn btn--ghost" type="button" (click)="reload()">Tải lại</button>
+    </div>
+  } @else if (result(); as r) {
+    <div class="card card--table" [attr.aria-busy]="loading()">
+      @if (r.items.length) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Căn hộ</th>
+                <th scope="col">Tòa / tầng</th>
+                <th scope="col">Diện tích</th>
+                <th scope="col">Chủ hộ</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col" class="num">Công nợ</th>
+                <th scope="col"><span class="sr-only">Thao tác</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of r.items; track a.id) {
+                <tr>
+                  <td>
+                    <a class="code" [routerLink]="['/manager/apartments', a.id]">{{ a.code }}</a>
+                  </td>
+                  <td>{{ a.towerName }} / {{ a.floor }}</td>
+                  <td>{{ a.areaM2 }} m²</td>
+                  <td>{{ a.headName ?? 'Chưa có' }}</td>
+                  <td><app-status-tag [status]="a.status" /></td>
+                  <td class="num">{{ formatVnd(a.outstandingAmount) }}</td>
+                  <td>
+                    <a class="link" [routerLink]="['/manager/apartments', a.id]">Xem chi tiết</a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty">
+          <p>Không có căn hộ nào khớp bộ lọc.</p>
+          @if (hasFilter()) {
+            <button class="btn btn--ghost" type="button" (click)="clearFilters()">
+              Xóa bộ lọc
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    @if (range(); as rg) {
+      <nav class="pager" aria-label="Phân trang">
+        <p class="muted">Hiển thị {{ rg.from }} đến {{ rg.to }} trên {{ r.total }} căn</p>
+        <div class="pager__buttons">
+          <button class="page-number" type="button" aria-label="Trang trước" [disabled]="r.page <= 1" (click)="goToPage(r.page - 1)">
+            ‹
+          </button>
+          @for (page of pageNumbers(); track $index) {
+            @if (page === null) {
+              <span class="pager__ellipsis" aria-hidden="true">…</span>
+            } @else {
+              <button
+                class="page-number"
+                [class.page-number--active]="page === r.page"
+                type="button"
+                [attr.aria-current]="page === r.page ? 'page' : null"
+                (click)="goToPage(page)"
+              >
+                {{ page }}
+              </button>
+            }
+          }
+          <button class="page-number" type="button" aria-label="Trang sau" [disabled]="r.page >= lastPage()" (click)="goToPage(r.page + 1)">
+            ›
+          </button>
+        </div>
+      </nav>
+    }
+  } @else {
+    <p class="muted" role="status">Đang tải danh sách…</p>
+  }
+
+  @if (adding()) {
+    <app-add-apartment-dialog (closed)="adding.set(false)" (created)="onCreated($event)" />
+  }
+</div>

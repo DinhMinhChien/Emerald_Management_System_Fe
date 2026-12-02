@@ -1,0 +1,43 @@
+<app-dialog [heading]="heading()" [subtitle]="residentName()" (closed)="closed.emit()">
+  @if (error(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  }
+
+  @if (password(); as value) {
+    <div class="field">
+      <label class="field__label" for="acct-password">Mật khẩu tạm thời</label>
+      <input id="acct-password" class="field__input" type="text" [value]="value" readonly />
+    </div>
+    <p class="muted">
+      Gửi mật khẩu này cho cư dân. Họ phải đổi mật khẩu ở lần đăng nhập tới. Hệ thống không hiện lại mật khẩu này.
+    </p>
+    <div class="dialog-actions">
+      <button class="btn btn--ghost" type="button" (click)="copy()">
+        {{ copied() ? 'Đã sao chép' : 'Sao chép' }}
+      </button>
+      <button class="btn" type="button" (click)="closed.emit()">Đóng</button>
+    </div>
+  } @else {
+    @if (action() === 'reset') {
+      <p>
+        Đặt lại mật khẩu cho <strong>{{ residentName() }}</strong>? Mật khẩu cũ sẽ không dùng được nữa.
+      </p>
+    } @else {
+      <p>
+        Khóa tài khoản của <strong>{{ residentName() }}</strong>? Cư dân sẽ không đăng nhập được cho tới khi tài khoản được mở khóa.
+      </p>
+    }
+    <div class="dialog-actions">
+      <button class="btn btn--ghost" type="button" [disabled]="submitting()" (click)="closed.emit()">Hủy</button>
+      <button
+        class="btn"
+        [class.btn--danger]="action() === 'lock'"
+        type="button"
+        [disabled]="submitting()"
+        (click)="confirm()"
+      >
+        {{ submitting() ? 'Đang xử lý…' : heading() }}
+      </button>
+    </div>
+  }
+</app-dialog>

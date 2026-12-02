@@ -1,0 +1,72 @@
+@if (store.apartment(); as a) {
+  <div class="panels">
+    <section class="card" aria-labelledby="info-title">
+      <h2 id="info-title">Thông tin căn hộ</h2>
+      <dl class="facts">
+        <div>
+          <dt>Tòa / tầng</dt>
+          <dd>{{ a.tower.name }} / {{ a.floor }}</dd>
+        </div>
+        <div>
+          <dt>Diện tích</dt>
+          <dd>{{ a.areaM2 }} m²</dd>
+        </div>
+        <div>
+          <dt>Số phòng</dt>
+          <dd>{{ a.bedrooms }} PN, {{ a.bathrooms }} WC</dd>
+        </div>
+        <div>
+          <dt>Chủ hộ</dt>
+          <dd>{{ a.head?.fullName ?? 'Chưa có' }}</dd>
+        </div>
+        <div>
+          <dt>Công nợ hiện tại</dt>
+          <dd>{{ formatVnd(a.outstandingAmount) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="card card--side" aria-labelledby="vehicles-title">
+      <h2 id="vehicles-title">Phương tiện</h2>
+      <p class="line"><span>Xe máy</span><strong>{{ a.vehicles.motorbike.used }} / {{ a.vehicles.motorbike.max }}</strong></p>
+      <p class="line"><span>Ô tô</span><strong>{{ a.vehicles.car.used }} / {{ a.vehicles.car.max }}</strong></p>
+      <a class="link" routerLink="../vehicles">Xem chi tiết</a>
+    </section>
+  </div>
+
+  <h2>Lịch sử cư trú</h2>
+  @if (historyFailed()) {
+    <p class="alert" role="alert">Chưa tải được lịch sử cư trú.</p>
+  } @else if (history(); as rows) {
+    <div class="card card--table">
+      @if (rows.length) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Cư dân</th>
+                <th scope="col">Quan hệ</th>
+                <th scope="col">Bắt đầu</th>
+                <th scope="col">Kết thúc</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of rows; track r.id) {
+                <tr>
+                  <td>{{ r.fullName }}</td>
+                  <td>{{ r.role === 'HEAD' ? 'Chủ hộ' : relationLabel(r) }}</td>
+                  <td>{{ formatDate(r.startDate) }}</td>
+                  <td>{{ r.endDate ? formatDate(r.endDate) : 'Hiện tại' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted empty">Căn hộ chưa có lịch sử cư trú.</p>
+      }
+    </div>
+  } @else {
+    <p class="muted" role="status">Đang tải lịch sử cư trú…</p>
+  }
+}

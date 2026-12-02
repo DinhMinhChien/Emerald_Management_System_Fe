@@ -1,0 +1,115 @@
+@if (store.apartment(); as a) {
+  @if (failed()) {
+    <p class="alert" role="alert">Chưa tải được danh sách phương tiện.</p>
+  } @else if (data(); as d) {
+    <ul class="kpis" aria-label="Tóm tắt phương tiện">
+      <li class="card kpi">
+        <span class="muted">Xe máy / hạn mức</span>
+        <strong class="kpi__value">{{ d.quotas.motorbike.used }} / {{ d.quotas.motorbike.max }}</strong>
+      </li>
+      <li class="card kpi">
+        <span class="muted">Ô tô / hạn mức</span>
+        <strong class="kpi__value">{{ d.quotas.car.used }} / {{ d.quotas.car.max }}</strong>
+      </li>
+      <li class="card kpi">
+        <span class="muted">Phí gửi xe tháng này</span>
+        <strong class="kpi__value">
+          {{ d.monthlyParkingFee === null ? '—' : formatVnd(d.monthlyParkingFee) }}
+        </strong>
+      </li>
+    </ul>
+
+    <div class="section-head">
+      <h2>Phương tiện đã đăng ký</h2>
+      <button class="btn" type="button" (click)="adding.set(true)">+ Thêm phương tiện</button>
+    </div>
+
+    @if (revokeError(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    <div class="card card--table">
+      @if (d.vehicles.length) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Loại xe</th>
+                <th scope="col">Biển số</th>
+                <th scope="col">Số thẻ</th>
+                <th scope="col">Người sử dụng</th>
+                <th scope="col">Ngày cấp thẻ</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col"><span class="sr-only">Thao tác</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (v of d.vehicles; track v.id) {
+                <tr>
+                  <td>{{ typeLabel(v) }}</td>
+                  <td>{{ v.plateNumber }}</td>
+                  <td>{{ v.cardNumber }}</td>
+                  <td>{{ v.userName }}</td>
+                  <td>{{ formatDate(v.issuedAt) }}</td>
+                  <td>
+                    <app-status-tag [status]="v.status === 'ACTIVE' ? 'PARKING' : 'REVOKED'" />
+                    @if (v.revokedAt) {
+                      <span class="muted"> {{ formatDate(v.revokedAt) }}</span>
+                    }
+                  </td>
+                  <td>
+                    @if (v.status === 'ACTIVE') {
+                      @if (confirmingId() === v.id) {
+                        <div class="confirm">
+                          <span>Thu hồi thẻ {{ v.cardNumber }}?</span>
+                          <button
+                            class="btn btn--small"
+                            type="button"
+                            [disabled]="revoking()"
+                            (click)="confirmRevoke(v)"
+                          >
+                            {{ revoking() ? 'Đang thu hồi…' : 'Thu hồi' }}
+                          </button>
+                          <button
+                            class="btn btn--small btn--ghost"
+                            type="button"
+                            [disabled]="revoking()"
+                            (click)="cancelRevoke()"
+                          >
+                            Hủy
+                          </button>
+                        </div>
+                      } @else {
+                        <button class="text-button" type="button" (click)="askRevoke(v)">
+                          Thu hồi thẻ
+                        </button>
+                      }
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted empty">Căn hộ chưa đăng ký phương tiện nào.</p>
+      }
+    </div>
+
+    <p class="muted">Phí gửi xe tự động tính vào hóa đơn của căn.</p>
+  } @else {
+    <p class="muted" role="status">Đang tải phương tiện…</p>
+  }
+
+  @if (adding()) {
+    @if (data(); as d) {
+      <app-add-vehicle-dialog
+        [apartmentId]="a.id"
+        [apartmentCode]="a.code"
+        [quotas]="d.quotas"
+        (closed)="adding.set(false)"
+        (created)="onCreated()"
+      />
+    }
+  }
+}

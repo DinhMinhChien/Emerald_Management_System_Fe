@@ -1,0 +1,99 @@
+<app-dialog heading="Chỉnh sửa hồ sơ" [subtitle]="subtitle()" (closed)="closed.emit()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    <div class="field">
+      <label class="field__label" for="edit-name">Họ tên *</label>
+      <input
+        id="edit-name"
+        class="field__input"
+        type="text"
+        formControlName="fullName"
+        autocomplete="off"
+        [attr.aria-invalid]="shown('fullName') || null"
+      />
+      @if (shown('fullName')) {
+        <p class="field__error">Nhập họ tên.</p>
+      }
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field__label" for="edit-birth">Ngày sinh</label>
+        <input id="edit-birth" class="field__input" type="date" formControlName="birthDate" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="edit-gender">Giới tính</label>
+        <select id="edit-gender" class="field__input" formControlName="gender">
+          <option value="">Không nêu</option>
+          <option value="MALE">Nam</option>
+          <option value="FEMALE">Nữ</option>
+          <option value="OTHER">Khác</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field__label" for="edit-phone">Điện thoại *</label>
+        <input
+          id="edit-phone"
+          class="field__input"
+          type="tel"
+          formControlName="phone"
+          autocomplete="off"
+          [attr.aria-invalid]="shown('phone') || null"
+        />
+        @if (shown('phone')) {
+          <p class="field__error">Nhập số điện thoại hợp lệ (9 đến 15 số).</p>
+        }
+      </div>
+      <div class="field">
+        <label class="field__label" for="edit-email">Email</label>
+        <input
+          id="edit-email"
+          class="field__input"
+          type="email"
+          formControlName="email"
+          autocomplete="off"
+          [attr.aria-invalid]="shown('email') || null"
+        />
+        @if (shown('email')) {
+          <p class="field__error">Email chưa đúng định dạng.</p>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="edit-cccd">CCCD</label>
+      <input
+        id="edit-cccd"
+        class="field__input"
+        type="text"
+        inputmode="numeric"
+        formControlName="nationalId"
+        autocomplete="off"
+        [placeholder]="resident().nationalIdMasked ?? ''"
+        [attr.aria-invalid]="shown('nationalId') || null"
+      />
+      @if (shown('nationalId')) {
+        <p class="field__error">CCCD gồm 12 số (hoặc CMND 9 số).</p>
+      } @else if (resident().nationalIdMasked) {
+        <p class="muted">Để trống nếu không đổi.</p>
+      }
+    </div>
+
+    <p class="callout">
+      Cư dân không tự sửa được hồ sơ. Mật khẩu: dùng Đặt lại mật khẩu ở trang hồ sơ.
+    </p>
+
+    <div class="dialog-actions">
+      <button class="btn btn--ghost" type="button" (click)="closed.emit()">Hủy</button>
+      <button class="btn" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Đang lưu…' : 'Lưu thay đổi' }}
+      </button>
+    </div>
+  </form>
+</app-dialog>

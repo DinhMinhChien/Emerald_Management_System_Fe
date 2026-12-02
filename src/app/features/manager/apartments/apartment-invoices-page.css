@@ -1,0 +1,47 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.kpi {
+  gap: 2px;
+  padding: 12px;
+}
+
+.kpi__value {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.empty {
+  padding: 16px 10px;
+}
+
+.data-table th {
+  font-size: 14px;
+}
+
+.data-table td {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  font-size: 15px;
+}

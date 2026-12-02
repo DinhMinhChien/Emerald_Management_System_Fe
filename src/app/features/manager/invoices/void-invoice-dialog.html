@@ -1,0 +1,41 @@
+<app-dialog heading="Hủy hóa đơn" [subtitle]="subtitle()" (closed)="closed.emit()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    <p class="callout">
+      Hóa đơn hủy không còn tính vào công nợ. Chỉ hủy được hóa đơn chưa thanh toán.
+    </p>
+
+    <div class="field">
+      <label class="field__label" for="void-reason">Lý do hủy *</label>
+      <select id="void-reason" class="field__input" formControlName="reason">
+        @for (r of reasons; track r.value) {
+          <option [value]="r.value">{{ r.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="void-note">Ghi chú</label>
+      <textarea
+        id="void-note"
+        class="field__input"
+        rows="3"
+        formControlName="note"
+        [attr.aria-invalid]="form.controls.note.invalid || null"
+      ></textarea>
+      @if (form.controls.note.invalid) {
+        <p class="field__error">Nhập ghi chú khi chọn lý do Khác.</p>
+      }
+    </div>
+
+    <div class="dialog-actions">
+      <button class="btn btn--ghost" type="button" (click)="closed.emit()">Đóng</button>
+      <button class="btn btn--danger" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Đang hủy…' : 'Hủy hóa đơn' }}
+      </button>
+    </div>
+  </form>
+</app-dialog>

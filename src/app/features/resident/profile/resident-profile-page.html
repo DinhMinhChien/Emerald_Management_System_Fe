@@ -1,0 +1,136 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Hồ sơ của tôi</h1>
+      <p class="muted">Muốn thay đổi thông tin cá nhân, vui lòng liên hệ Ban quản lý.</p>
+    </div>
+    <button class="btn btn--ghost" type="button" (click)="logout()">Đăng xuất</button>
+  </header>
+
+  @if (failed()) {
+    <div class="alert alert--row" role="alert">
+      <span>Chưa tải được hồ sơ.</span>
+      <button class="btn btn--ghost" type="button" (click)="load()">Tải lại</button>
+    </div>
+  } @else if (profile(); as p) {
+    <div class="columns">
+      <div class="column">
+        <section class="card" aria-labelledby="personal-title">
+          <h2 id="personal-title">Thông tin cá nhân</h2>
+          <dl class="facts">
+            <div>
+              <dt>Họ tên</dt>
+              <dd>{{ p.fullName }}</dd>
+            </div>
+            <div>
+              <dt>Ngày sinh</dt>
+              <dd>{{ p.birthDate ? formatDate(p.birthDate) : '—' }}</dd>
+            </div>
+            <div>
+              <dt>Điện thoại</dt>
+              <dd>{{ p.phone ?? '—' }}</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>{{ p.email ?? '—' }}</dd>
+            </div>
+            <div>
+              <dt>CCCD</dt>
+              <dd>{{ p.nationalIdMasked ?? '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card" aria-labelledby="account-title">
+          <h2 id="account-title">Tài khoản</h2>
+          <dl class="facts">
+            <div>
+              <dt>Tên đăng nhập</dt>
+              <dd>{{ p.username ?? '—' }}</dd>
+            </div>
+          </dl>
+          <div class="row">
+            <span>Mật khẩu ••••••••</span>
+            <button class="btn btn--ghost" type="button" (click)="dialog.set('password')">Đổi mật khẩu</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="column">
+        <section class="card" aria-labelledby="apartment-title">
+          <h2 id="apartment-title">Căn hộ</h2>
+          <dl class="facts">
+            <div>
+              <dt>Căn hộ</dt>
+              <dd>{{ p.apartment.code }} · {{ p.apartment.towerName }}, tầng {{ p.apartment.floor }}</dd>
+            </div>
+            <div>
+              <dt>Diện tích</dt>
+              <dd>{{ p.apartment.areaM2 }} m²</dd>
+            </div>
+            <div>
+              <dt>Phòng ngủ / vệ sinh</dt>
+              <dd>{{ p.apartment.bedrooms }} / {{ p.apartment.bathrooms }}</dd>
+            </div>
+            <div>
+              <dt>Cư trú từ</dt>
+              <dd>{{ formatDate(p.apartment.residentSince) }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card" aria-labelledby="members-title">
+          <div class="row">
+            <h2 id="members-title">Người cùng ở</h2>
+            @if (p.isHead) {
+              <button class="btn" type="button" (click)="dialog.set('member')">+ Thêm thành viên</button>
+            }
+          </div>
+          @if (p.housemates.length) {
+            <ul class="lines">
+              @for (m of p.housemates; track m.id) {
+                <li class="row">
+                  <span>{{ m.fullName }} · {{ relationLabel(m) }}</span>
+                  <span class="muted">{{ m.phone ?? '' }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">Chưa có thành viên nào khác.</p>
+          }
+        </section>
+
+        <section class="card" aria-labelledby="vehicles-title">
+          <h2 id="vehicles-title">Phương tiện</h2>
+          @if (p.vehicles.length) {
+            <ul class="lines">
+              @for (v of p.vehicles; track v.id) {
+                <li class="row">
+                  <span>{{ vehicleLabel(v) }} · {{ v.plateNumber }}</span>
+                  <span class="muted">{{ v.cardNumber }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">Chưa đăng ký phương tiện nào.</p>
+          }
+        </section>
+      </div>
+    </div>
+
+    @switch (dialog()) {
+      @case ('member') {
+        <app-add-member-dialog
+          [apartmentCode]="p.apartment.code"
+          (closed)="dialog.set(null)"
+          (added)="onMemberAdded()"
+        />
+      }
+      @case ('password') {
+        <app-change-password-dialog (closed)="dialog.set(null)" (changed)="dialog.set(null)" />
+      }
+    }
+  } @else {
+    <p class="muted" role="status">Đang tải hồ sơ…</p>
+  }
+</div>
