@@ -10,10 +10,12 @@
           <h1>Hóa đơn tháng {{ inv.month }} · {{ inv.apartmentCode }}</h1>
           <app-status-tag [status]="inv.displayStatus" />
         </div>
-        <p class="muted">
-          {{ inv.recipientName }} · {{ inv.towerName }} · Phát hành {{ formatDate(inv.issuedOn) }} · Hạn thanh toán
-          {{ formatDate(inv.dueDate) }}
-        </p>
+        <div class="invoice-meta">
+          <span>{{ inv.recipientName }}</span>
+          <span>{{ inv.towerName }}</span>
+          <span>Phát hành {{ formatDate(inv.issuedOn) }}</span>
+          <span>Hạn thanh toán {{ formatDate(inv.dueDate) }}</span>
+        </div>
       </div>
       <div class="head-actions">
         <button class="btn btn--ghost" type="button" (click)="print('invoice')">In hóa đơn</button>

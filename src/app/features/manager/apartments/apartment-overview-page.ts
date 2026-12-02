@@ -26,6 +26,10 @@ export class ApartmentOverviewPage {
   protected readonly relationLabel = (r: Residency): string =>
     r.relation ? RELATION_LABEL[r.relation] : '';
 
+  protected quotaPercent(used: number, max: number): number {
+    return max > 0 ? Math.min((used / max) * 100, 100) : 0;
+  }
+
   constructor() {
     const apartment = this.store.apartment();
     if (!apartment) return;

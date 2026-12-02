@@ -78,10 +78,6 @@ export class IncidentDetailPage {
     const events = [...(this.incident()?.events ?? [])].reverse();
     return events.find((e) => e.status === 'CLOSED')?.note ?? null;
   });
-  protected readonly cancelledBy = computed(() => {
-    const events = [...(this.incident()?.events ?? [])].reverse();
-    return events.find((e) => e.status === 'CANCELLED')?.createdBy ?? null;
-  });
   protected readonly cancelReasonText = computed(() => {
     const reason = this.incident()?.cancelReason;
     return CANCEL_REASONS.find((r) => r.value === reason)?.label ?? 'Cư dân tự hủy';

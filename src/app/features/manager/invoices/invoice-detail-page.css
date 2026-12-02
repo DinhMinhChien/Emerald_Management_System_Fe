@@ -7,10 +7,6 @@
   line-height: 1.2;
 }
 
-.page-head .muted {
-  font-size: 16px;
-}
-
 .card h2 {
   font-size: 18px;
 }
@@ -43,6 +39,25 @@
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
+}
+
+.invoice-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 8px 0 0;
+}
+
+.invoice-meta span {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  background: #f4f6f3;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
 }
 
 .head-actions {

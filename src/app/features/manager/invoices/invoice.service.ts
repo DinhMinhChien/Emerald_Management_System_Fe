@@ -12,6 +12,7 @@ import {
   InvoiceDetail,
   InvoiceListItem,
   InvoiceSummary,
+  MonthlyInvoiceSummary,
   VoidReason,
   YearMonth,
 } from './invoice.models';
@@ -147,6 +148,11 @@ export class InvoiceService {
   summary(periodId?: string): Observable<InvoiceSummary> {
     const params = periodId ? new HttpParams().set('periodId', periodId) : undefined;
     return this.http.get<InvoiceSummary>(`${API}/invoices/summary`, { params });
+  }
+
+  monthlySummary(year?: number): Observable<MonthlyInvoiceSummary> {
+    const params = year === undefined ? undefined : new HttpParams().set('year', year);
+    return this.http.get<MonthlyInvoiceSummary>(`${API}/invoices/monthly-summary`, { params });
   }
 
   /** Cùng bộ lọc với danh sách, trả file Excel định dạng XLSX. */
