@@ -56,6 +56,12 @@ ul {
   padding: 16px 18px;
 }
 
+.kpi,
+.panels > .card,
+.card--table {
+  border-color: var(--line);
+}
+
 .kpi > .muted:first-child {
   font-size: 15px;
   font-weight: 500;

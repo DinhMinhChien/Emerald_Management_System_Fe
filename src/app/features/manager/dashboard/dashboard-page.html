@@ -1,9 +1,6 @@
 <header class="head">
   <div>
     <h1>Tổng quan chung cư</h1>
-    @if (subtitle()) {
-      <p class="muted">{{ subtitle() }}</p>
-    }
   </div>
   <a class="btn" routerLink="/manager/invoices/new">Tạo hóa đơn tháng</a>
 </header>
@@ -25,7 +22,7 @@
     <li class="card kpi">
       <span class="muted">Đã thu tháng này</span>
       @if (d.collection; as c) {
-        <strong class="kpi__value">{{ formatMillion(c.collectedAmount) }}</strong>
+        <strong class="kpi__value">{{ formatVnd(c.collectedAmount) }}</strong>
         <span class="muted">{{ collectionPercent() }}% trên tổng phải thu</span>
       } @else {
         <strong class="kpi__value">—</strong>
@@ -36,7 +33,7 @@
       <span class="muted">Công nợ quá hạn</span>
       <strong class="kpi__value">{{ d.overdue.apartmentCount }} căn</strong>
       <span class="muted">
-        {{ d.overdue.amount === null ? '—' : formatMillion(d.overdue.amount) }} chưa thu
+        {{ d.overdue.amount === null ? '—' : formatVnd(d.overdue.amount) }} chưa thu
       </span>
     </li>
     <li class="card kpi">

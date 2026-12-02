@@ -14,6 +14,43 @@ ul {
   font-size: 16px;
 }
 
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.tab {
+  padding: 10px 18px;
+  font: inherit;
+  color: #4d5852;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab--active {
+  font-weight: 600;
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+}
+
+.statistics {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.statistics > h2 {
+  font-size: 16px;
+}
+
 .head-actions {
   display: flex;
   flex-wrap: wrap;
@@ -45,10 +82,84 @@ ul {
   font-size: 14px;
 }
 
+.monthly-card {
+  padding: 14px;
+}
+
+.stats-table {
+  min-width: 700px;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.stats-table th:nth-child(n + 2):nth-child(-n + 5),
+.stats-table td:nth-child(n + 2):nth-child(-n + 5) {
+  text-align: center;
+}
+
+.month-row--current td {
+  background: #e7f2ee;
+}
+
+.month-name {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.paid-count {
+  color: #087c62;
+}
+
+.pending-count {
+  color: #5b19a4;
+}
+
+.overdue-count {
+  display: inline-block;
+  min-width: 28px;
+  padding: 1px 8px;
+  color: #a3342a;
+  text-align: center;
+  background: #fde1df;
+  border-radius: 999px;
+}
+
+.collection-rate {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 130px;
+}
+
+.progress {
+  display: block;
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  background: #eee9dd;
+  border-radius: 999px;
+}
+
+.progress__value {
+  display: block;
+  height: 100%;
+  background: #16835d;
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+.invoice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .filters .field__input {
@@ -106,4 +217,33 @@ ul {
   padding-top: 12px;
   padding-bottom: 12px;
   font-size: 15px;
+}
+
+.invoice-table {
+  min-width: 1080px;
+  table-layout: fixed;
+}
+
+.invoice-table th,
+.invoice-table td {
+  width: 14.2857%;
+}
+
+.invoice-table th:nth-child(4),
+.invoice-table td:nth-child(4) {
+  padding-right: 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.invoice-table th:nth-child(5),
+.invoice-table td:nth-child(5) {
+  padding-left: 40px;
+  white-space: nowrap;
+}
+
+.invoice-table .actions {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  white-space: normal;
 }

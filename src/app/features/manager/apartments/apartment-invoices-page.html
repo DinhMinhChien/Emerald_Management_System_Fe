@@ -24,7 +24,7 @@
             <thead>
               <tr>
                 <th scope="col">Kỳ</th>
-                <th scope="col" class="num">Số tiền</th>
+                <th scope="col" class="amount">Số tiền</th>
                 <th scope="col">Ngày phát hành</th>
                 <th scope="col">Hạn thanh toán</th>
                 <th scope="col">Trạng thái</th>
@@ -36,7 +36,7 @@
               @for (i of rows; track i.id) {
                 <tr>
                   <td>Tháng {{ i.month }}/{{ i.year }}</td>
-                  <td class="num">{{ formatVnd(i.totalAmount) }}</td>
+                  <td class="amount">{{ formatVnd(i.totalAmount) }}</td>
                   <td>{{ formatDate(i.issuedOn) }}</td>
                   <td>{{ formatDate(i.dueDate) }}</td>
                   <td><app-status-tag [status]="i.displayStatus" /></td>

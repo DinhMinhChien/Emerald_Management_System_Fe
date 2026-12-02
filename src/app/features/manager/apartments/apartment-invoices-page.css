@@ -40,6 +40,10 @@ ul {
   font-size: 14px;
 }
 
+.data-table .amount {
+  text-align: left;
+}
+
 .data-table td {
   padding-top: 14px;
   padding-bottom: 14px;
