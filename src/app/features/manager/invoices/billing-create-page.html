@@ -35,17 +35,43 @@
     <section class="card grow" aria-labelledby="tariff-title">
       <h2 id="tariff-title">Đơn giá áp dụng</h2>
       @if (tariffs(); as t) {
-        <ul class="tariffs">
-          <li>Phí quản lý: {{ formatVnd(t.management) }} / căn</li>
-          <li>
-            Phí dịch vụ:
-            @for (tier of t.service; track tier.tierName; let last = $last) {
-              {{ tier.tierName }} {{ formatVnd(tier.amount) }}
-              ({{ tier.maxAreaM2 === null ? 'từ ' + tier.minAreaM2 + ' m²' : tier.minAreaM2 + ' đến dưới ' + tier.maxAreaM2 + ' m²' }}){{ last ? '' : ' · ' }}
-            }
-          </li>
-          <li>Phí gửi xe: xe máy {{ formatVnd(t.parkingMotorbike) }}, ô tô {{ formatVnd(t.parkingCar) }}</li>
-        </ul>
+        <div class="table-wrap">
+          <table class="data-table tariff-table">
+            <thead>
+              <tr>
+                <th scope="col">Khoản phí</th>
+                <th scope="col">Mức áp dụng</th>
+                <th scope="col" class="num">Đơn giá</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="fee-name">Phí quản lý</td>
+                <td>Căn hộ</td>
+                <td class="num">{{ formatVnd(t.management) }} / căn</td>
+              </tr>
+              @for (tier of t.service; track tier.tierName) {
+                <tr>
+                  <td class="fee-name">Phí dịch vụ · {{ tier.tierName }}</td>
+                  <td>
+                    {{ tier.maxAreaM2 === null ? 'Từ ' + tier.minAreaM2 + ' m²' : tier.minAreaM2 + ' đến dưới ' + tier.maxAreaM2 + ' m²' }}
+                  </td>
+                  <td class="num">{{ formatVnd(tier.amount) }}</td>
+                </tr>
+              }
+              <tr>
+                <td class="fee-name">Phí gửi xe</td>
+                <td>Xe máy</td>
+                <td class="num">{{ formatVnd(t.parkingMotorbike) }}</td>
+              </tr>
+              <tr>
+                <td class="fee-name">Phí gửi xe</td>
+                <td>Ô tô</td>
+                <td class="num">{{ formatVnd(t.parkingCar) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       } @else {
         <p class="muted">Chưa tải được đơn giá.</p>
       }

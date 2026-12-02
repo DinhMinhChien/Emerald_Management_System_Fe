@@ -78,6 +78,21 @@ export interface InvoiceSummary {
   overdue: number;
 }
 
+/** GET /api/v1/manager/invoices/monthly-summary */
+export interface MonthlyInvoiceStat {
+  month: number;
+  total: number;
+  paid: number;
+  pending: number;
+  overdue: number;
+  collectionRate: number;
+}
+
+export interface MonthlyInvoiceSummary {
+  year: number;
+  months: MonthlyInvoiceStat[];
+}
+
 /** GET /api/v1/manager/billing-periods */
 export interface BillingPeriod {
   id: string;

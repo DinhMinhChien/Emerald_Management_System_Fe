@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,7 +8,7 @@ import { formatDate, formatVnd } from '../../../core/format';
 import { StatusTag } from '../../../shared/status-tag';
 import { Page, Tower } from '../apartments/apartment.models';
 import { ApartmentService } from '../apartments/apartment.service';
-import { BillingPeriod, InvoiceListItem, InvoiceSummary } from './invoice.models';
+import { BillingPeriod, InvoiceListItem, InvoiceSummary, MonthlyInvoiceStat } from './invoice.models';
 import { InvoiceQuery, InvoiceService } from './invoice.service';
 
 const STATUS_OPTIONS = [
@@ -19,7 +20,7 @@ const STATUS_OPTIONS = [
 
 @Component({
   selector: 'app-invoice-list-page',
-  imports: [RouterLink, StatusTag],
+  imports: [DecimalPipe, RouterLink, StatusTag],
   templateUrl: './invoice-list-page.html',
   styleUrl: './invoice-list-page.css',
 })
@@ -31,6 +32,7 @@ export class InvoiceListPage {
   protected readonly statusOptions = STATUS_OPTIONS;
   protected readonly formatDate = formatDate;
   protected readonly formatVnd = formatVnd;
+  protected readonly activeTab = signal<'statistics' | 'list'>('statistics');
 
   protected readonly towers = toSignal(
     inject(ApartmentService).towers().pipe(catchError(() => of<Tower[]>([]))),
@@ -55,9 +57,20 @@ export class InvoiceListPage {
   protected readonly currentPeriod = computed(
     () => this.periods()?.find((p) => p.id === this.query().periodId) ?? null,
   );
+  private readonly statisticsYear = computed(
+    () => this.currentPeriod()?.year ?? new Date().getFullYear(),
+  );
+  protected readonly collectionRate = computed(() => {
+    const summary = this.summary();
+    return summary && summary.total > 0 ? Math.round((summary.paid / summary.total) * 100) : 0;
+  });
 
   protected readonly result = signal<Page<InvoiceListItem> | null>(null);
   protected readonly summary = signal<InvoiceSummary | null>(null);
+  protected readonly summaryFailed = signal(false);
+  protected readonly monthlyStats = signal<MonthlyInvoiceStat[] | null>(null);
+  protected readonly monthlyStatsLoading = signal(true);
+  protected readonly monthlyStatsFailed = signal(false);
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
   protected readonly exporting = signal(false);
@@ -97,6 +110,34 @@ export class InvoiceListPage {
       )
       .subscribe((periods) => this.periods.set(periods));
 
+    toObservable(
+      computed(() => ({
+        year: this.statisticsYear(),
+        tick: this.reloadTick(),
+      })),
+    )
+      .pipe(
+        distinctUntilChanged((previous, current) => previous.year === current.year && previous.tick === current.tick),
+        tap(() => {
+          this.monthlyStatsLoading.set(true);
+          this.monthlyStatsFailed.set(false);
+          this.monthlyStats.set(null);
+        }),
+        switchMap(({ year }) =>
+          this.service.monthlySummary(year).pipe(
+            catchError(() => {
+              this.monthlyStatsFailed.set(true);
+              return of(null);
+            }),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((response) => {
+        if (response) this.monthlyStats.set(response.months);
+        this.monthlyStatsLoading.set(false);
+      });
+
     // Danh sách: chờ có kỳ rồi mới tải.
     toObservable(
       computed(() => {
@@ -129,7 +170,15 @@ export class InvoiceListPage {
     toObservable(computed(() => ({ id: this.query().periodId, tick: this.reloadTick() })))
       .pipe(
         filter(({ id }) => id !== ''),
-        switchMap(({ id }) => this.service.summary(id).pipe(catchError(() => of(null)))),
+        switchMap(({ id }) => {
+          this.summaryFailed.set(false);
+          return this.service.summary(id).pipe(
+            catchError(() => {
+              this.summaryFailed.set(true);
+              return of(null);
+            }),
+          );
+        }),
         takeUntilDestroyed(),
       )
       .subscribe((summary) => this.summary.set(summary));
@@ -157,6 +206,17 @@ export class InvoiceListPage {
 
   protected goToPage(page: number): void {
     this.setParams({ page: page > 1 ? page : null });
+  }
+
+  protected onTabKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const current = event.currentTarget;
+    if (!(current instanceof HTMLButtonElement)) return;
+    const next = event.key === 'ArrowRight' ? current.nextElementSibling : current.previousElementSibling;
+    if (!(next instanceof HTMLButtonElement)) return;
+    event.preventDefault();
+    next.focus();
+    next.click();
   }
 
   protected reload(): void {
