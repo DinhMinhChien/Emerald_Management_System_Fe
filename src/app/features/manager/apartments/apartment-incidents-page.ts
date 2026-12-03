@@ -1,8 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { filter } from 'rxjs';
 
 import { formatDate } from '../../../core/format';
+import { IncidentRealtimeService } from '../../../core/incident-realtime.service';
 import { StatusTag } from '../../../shared/status-tag';
 import { IncidentListItem } from '../incidents/incident.models';
 import { IncidentService } from '../incidents/incident.service';
@@ -17,6 +19,8 @@ import { ApartmentDetailStore } from './apartment-detail.store';
 export class ApartmentIncidentsPage {
   protected readonly store = inject(ApartmentDetailStore);
   private readonly service = inject(IncidentService);
+  private readonly realtime = inject(IncidentRealtimeService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly incidents = signal<IncidentListItem[] | null>(null);
   protected readonly failed = signal(false);
@@ -40,11 +44,24 @@ export class ApartmentIncidentsPage {
   constructor() {
     const apartment = this.store.apartment();
     if (!apartment) return;
+    this.load(apartment.id);
+    this.realtime.events$
+      .pipe(
+        filter((event) => event.apartmentId === apartment.id),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.load(apartment.id));
+  }
+
+  private load(apartmentId: string): void {
     this.service
-      .listByApartment(apartment.id)
-      .pipe(takeUntilDestroyed())
+      .listByApartment(apartmentId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (rows) => this.incidents.set(rows),
+        next: (rows) => {
+          this.failed.set(false);
+          this.incidents.set(rows);
+        },
         error: () => this.failed.set(true),
       });
   }

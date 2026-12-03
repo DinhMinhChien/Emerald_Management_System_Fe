@@ -6,6 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, Subscription, finalize, map } from 'rxjs';
 
 import { formatDateTime } from '../../../core/format';
+import { IncidentRealtimeService } from '../../../core/incident-realtime.service';
 import type { IncidentStatus } from '../../../shared/status';
 import { StatusTag } from '../../../shared/status-tag';
 import { CANCEL_REASONS, CHANNEL_LABEL, CancelReason, IncidentDetail } from './incident.models';
@@ -40,6 +41,7 @@ const NEXT_STEPS: Record<IncidentStatus, IncidentStatus[]> = {
 })
 export class IncidentDetailPage {
   private readonly service = inject(IncidentService);
+  private readonly realtime = inject(IncidentRealtimeService);
   private subscription?: Subscription;
 
   protected readonly incident = signal<IncidentDetail | null>(null);
@@ -90,6 +92,10 @@ export class IncidentDetailPage {
         takeUntilDestroyed(),
       )
       .subscribe((id) => this.load(id));
+
+    this.realtime.events$.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event.incidentId === this.incident()?.id) this.load(event.incidentId);
+    });
   }
 
   protected acknowledge(): void {
