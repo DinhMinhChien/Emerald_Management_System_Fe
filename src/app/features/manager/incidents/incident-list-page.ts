@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subject, catchError, debounceTime, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
 
 import { formatDate } from '../../../core/format';
+import { IncidentRealtimeService } from '../../../core/incident-realtime.service';
 import { StatusTag } from '../../../shared/status-tag';
 import { Page, Tower } from '../apartments/apartment.models';
 import { ApartmentService } from '../apartments/apartment.service';
@@ -29,6 +30,7 @@ export class IncidentListPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly service = inject(IncidentService);
+  private readonly realtime = inject(IncidentRealtimeService);
 
   protected readonly statusOptions = STATUS_OPTIONS;
   protected readonly formatDate = formatDate;
@@ -82,10 +84,14 @@ export class IncidentListPage {
   private readonly search$ = new Subject<string>();
 
   constructor() {
+    this.realtime.events$.pipe(takeUntilDestroyed()).subscribe(() => this.reload());
+
     toObservable(
       computed(() => {
-        this.reloadTick();
-        return this.query();
+        return {
+          query: this.query(),
+          reloadTick: this.reloadTick(),
+        };
       }),
     )
       .pipe(
@@ -93,7 +99,7 @@ export class IncidentListPage {
           this.loading.set(true);
           this.failed.set(false);
         }),
-        switchMap((query) =>
+        switchMap(({ query }) =>
           this.service.list(query).pipe(
             catchError(() => {
               this.failed.set(true);

@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../core/auth.service';
 import { formatDate, formatVnd } from '../../../core/format';
+import { IncidentRealtimeService } from '../../../core/incident-realtime.service';
 import { StatusTag } from '../../../shared/status-tag';
 import { SubmitIncidentDialog } from '../incidents/submit-incident-dialog';
 import { PortalHome, PortalInvoice } from '../portal.models';
@@ -20,6 +21,7 @@ export class ResidentHomePage {
   private readonly service = inject(PortalService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly realtime = inject(IncidentRealtimeService);
 
   protected readonly home = signal<PortalHome | null>(null);
   protected readonly failed = signal(false);
@@ -32,6 +34,9 @@ export class ResidentHomePage {
 
   constructor() {
     this.load();
+    this.realtime.events$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.load());
   }
 
   protected load(): void {
