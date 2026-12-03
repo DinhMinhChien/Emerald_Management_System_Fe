@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { formatVnd } from '../../../core/format';
+import { IncidentRealtimeService } from '../../../core/incident-realtime.service';
 import { StatusTag } from '../../../shared/status-tag';
 import { DashboardResponse } from './dashboard.models';
 import { DashboardService } from './dashboard.service';
@@ -16,6 +17,7 @@ import { DashboardService } from './dashboard.service';
 export class DashboardPage {
   private readonly service = inject(DashboardService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly realtime = inject(IncidentRealtimeService);
 
   protected readonly data = signal<DashboardResponse | null>(null);
   protected readonly loading = signal(true);
@@ -35,6 +37,9 @@ export class DashboardPage {
 
   constructor() {
     this.load();
+    this.realtime.events$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.load());
   }
 
   protected load(): void {
