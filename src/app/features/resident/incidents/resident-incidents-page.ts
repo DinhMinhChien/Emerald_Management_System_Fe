@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 
 import { formatDate } from '../../../core/format';
+import { IncidentRealtimeService } from '../../../core/incident-realtime.service';
 import { StatusTag } from '../../../shared/status-tag';
 import { PortalIncidentItem } from '../portal.models';
 import { PortalService } from '../portal.service';
@@ -20,6 +21,7 @@ export class ResidentIncidentsPage {
   private readonly router = inject(Router);
   private readonly service = inject(PortalService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly realtime = inject(IncidentRealtimeService);
 
   protected readonly incidents = signal<PortalIncidentItem[] | null>(null);
   protected readonly failed = signal(false);
@@ -40,6 +42,9 @@ export class ResidentIncidentsPage {
 
   constructor() {
     this.load();
+    this.realtime.events$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.load());
   }
 
   protected load(): void {

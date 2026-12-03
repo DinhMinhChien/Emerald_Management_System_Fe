@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription, finalize, map } from 'rxjs';
 
+import { IncidentRealtimeService } from '../../../core/incident-realtime.service';
 import { buildTimeline } from '../../../shared/incident-timeline';
 import { StatusTag } from '../../../shared/status-tag';
 import { CANCEL_REASONS } from '../../manager/incidents/incident.models';
@@ -23,6 +24,7 @@ import { SubmitIncidentDialog } from './submit-incident-dialog';
 })
 export class ResidentIncidentDetailPage {
   private readonly service = inject(PortalService);
+  private readonly realtime = inject(IncidentRealtimeService);
   private readonly router = inject(Router);
   private subscription?: Subscription;
 
@@ -55,6 +57,10 @@ export class ResidentIncidentDetailPage {
         takeUntilDestroyed(),
       )
       .subscribe((id) => this.load(id));
+
+    this.realtime.events$.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event.incidentId === this.incident()?.id) this.load(event.incidentId);
+    });
   }
 
   protected cancel(): void {
