@@ -60,7 +60,7 @@
 
     <div class="field">
       <label class="field__label" for="sub-files">Ảnh đính kèm (tối đa {{ maxImages }} ảnh)</label>
-      <input #picker id="sub-files" class="field__input" type="file" accept="image/*" multiple (change)="onFiles(picker)" />
+      <input #picker id="sub-files" class="field__input" type="file" accept="image/*" (change)="onFiles(picker)" />
       @if (fileError(); as message) {
         <p class="field__error" role="alert">{{ message }}</p>
       }
