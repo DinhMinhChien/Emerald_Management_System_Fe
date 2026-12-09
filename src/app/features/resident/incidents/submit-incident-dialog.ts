@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize, of, switchMap } from 'rxjs';
@@ -134,11 +135,15 @@ export class SubmitIncidentDialog {
       )
       .subscribe({
         next: (created) => this.created.emit(created.id),
-        error: () =>
+        error: (error: HttpErrorResponse) =>
           this.error.set(
-            files.length
-              ? 'Chưa gửi được yêu cầu. Kiểm tra ảnh đính kèm rồi thử lại.'
-              : 'Chưa gửi được yêu cầu. Thử lại sau ít phút.',
+            error.status === 413
+              ? 'Ảnh đính kèm vượt quá dung lượng tối đa 5 MB.'
+              : error.status === 502
+                ? 'Không tải được ảnh lên Cloudinary. Vui lòng thử lại sau.'
+                : files.length
+                  ? 'Chưa gửi được yêu cầu. Kiểm tra ảnh đính kèm rồi thử lại.'
+                  : 'Chưa gửi được yêu cầu. Thử lại sau ít phút.',
           ),
       });
   }
