@@ -2,5 +2,6 @@
 /out-tsc
 /node_modules
 /.angular
+.idea/
 npm-debug.log
 .DS_Store
