@@ -13,6 +13,17 @@ npm start
 
 Mở http://localhost:4200.
 
+## Deploy frontend lên Render
+
+Tạo **Static Site** với build command `npm ci && npm run build` và publish directory `dist/emerald-web/browser`. Cấu hình SPA rewrite `/*` về `/index.html`.
+
+Có thể đặt các biến môi trường trước khi deploy:
+
+- `API_BASE_URL`: URL gốc của backend, ví dụ `https://emerald-api.onrender.com`. Để trống nếu backend được reverse proxy cùng origin.
+- `WS_BASE_URL`: URL WebSocket tùy chọn, ví dụ `wss://emerald-api.onrender.com/ws`. Nếu để trống, frontend tự dùng `/ws` trên backend đã cấu hình hoặc trên cùng origin.
+
+Build sẽ ghi các giá trị này vào `runtime-config.json`; thay đổi biến môi trường cần build/deploy lại frontend. Không đặt thông tin bí mật trong các biến này vì cấu hình được gửi tới trình duyệt.
+
 ## Dữ liệu mẫu (chỉ khi bật mock)
 
 Mặc định `USE_MOCK_API = false`, frontend gọi backend. Có thể đặt thành `true` trong `src/app/core/api-mode.ts` để bật `mock-api.interceptor.ts` khi cần dựng giao diện độc lập.

@@ -1,10 +1,10 @@
-import { DOCUMENT } from '@angular/common';
 import { effect, inject, Injectable } from '@angular/core';
 import { Client, IMessage } from '@stomp/stompjs';
 import { Subject } from 'rxjs';
 
 import { AuthService, Role } from './auth.service';
 import { USE_MOCK_API } from './api-mode';
+import { ApiConfigService } from './api-config.service';
 import type { IncidentStatus } from '../shared/status';
 
 export interface IncidentRealtimeEvent {
@@ -41,7 +41,7 @@ function isIncidentRealtimeEvent(value: unknown): value is IncidentRealtimeEvent
 @Injectable({ providedIn: 'root' })
 export class IncidentRealtimeService {
   private readonly auth = inject(AuthService);
-  private readonly document = inject(DOCUMENT);
+  private readonly apiConfig = inject(ApiConfigService);
   private readonly eventsSubject = new Subject<IncidentRealtimeEvent>();
 
   readonly events$ = this.eventsSubject.asObservable();
@@ -50,14 +50,12 @@ export class IncidentRealtimeService {
     effect((onCleanup) => {
       const token = this.auth.accessToken;
       const role = this.auth.role();
-      const location = this.document.defaultView?.location;
-      if (USE_MOCK_API || !token || !role || !location) return;
-
-      const brokerUrl = new URL('/ws', location.href);
-      brokerUrl.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      if (USE_MOCK_API || !token || !role) return;
+      const brokerUrl = this.apiConfig.webSocketUrl;
+      if (!brokerUrl) return;
 
       const client = new Client({
-        brokerURL: brokerUrl.toString(),
+        brokerURL: brokerUrl,
         connectHeaders: { Authorization: `Bearer ${token}` },
         reconnectDelay: 5_000,
         heartbeatIncoming: 10_000,
