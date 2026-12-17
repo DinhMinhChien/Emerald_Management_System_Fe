@@ -10,7 +10,7 @@ const META: Record<string, { label: string; tone: Tone }> = {
   CLOSED: { label: 'Đã đóng', tone: 'green' },
   CANCELLED: { label: 'Đã hủy', tone: 'grey' },
   // Hóa đơn (OVERDUE là trạng thái hiển thị, suy ra từ hạn thanh toán)
-  PENDING: { label: 'Chờ thanh toán', tone: 'purple' },
+  PENDING: { label: 'Chờ thanh toán', tone: 'blue' },
   PAID: { label: 'Đã thanh toán', tone: 'green' },
   OVERDUE: { label: 'Quá hạn', tone: 'red' },
   VOID: { label: 'Đã hủy', tone: 'grey' },
