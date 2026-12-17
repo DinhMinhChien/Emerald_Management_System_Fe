@@ -79,8 +79,17 @@ export class BillingCreatePage {
       .pipe(takeUntilDestroyed())
       .subscribe({
         next: (available) => {
-          this.months.set(available);
-          if (available.defaultMonth) this.selectMonth(keyOf(available.defaultMonth));
+          const now = new Date();
+          const currentMonth = now.getFullYear() * 12 + now.getMonth();
+          const months = available.months
+            .filter((month) => month.year * 12 + month.month - 1 >= currentMonth)
+            .sort((a, b) => a.year - b.year || a.month - b.month);
+          const requestedDefault = available.defaultMonth ? keyOf(available.defaultMonth) : null;
+          const defaultMonth =
+            months.find((month) => keyOf(month) === requestedDefault) ?? months[0] ?? null;
+
+          this.months.set({ months, defaultMonth });
+          if (defaultMonth) this.selectMonth(keyOf(defaultMonth));
         },
         error: () => this.monthsFailed.set(true),
       });
