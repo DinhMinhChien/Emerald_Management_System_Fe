@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 
-type Tone = 'red' | 'amber' | 'blue' | 'purple' | 'green' | 'grey';
+type Tone = 'red' | 'red-bright' | 'amber' | 'blue' | 'purple' | 'green' | 'grey';
 
 const META: Record<string, { label: string; tone: Tone }> = {
   // Sự cố
@@ -27,7 +27,7 @@ const META: Record<string, { label: string; tone: Tone }> = {
   // Cư trú và tài khoản
   HEAD: { label: 'Chủ hộ', tone: 'green' },
   ACTIVE: { label: 'Hoạt động', tone: 'green' },
-  LOCKED: { label: 'Đã khóa', tone: 'red' },
+  LOCKED: { label: 'Đã khóa', tone: 'red-bright' },
 };
 
 @Component({
@@ -43,6 +43,7 @@ const META: Record<string, { label: string; tone: Tone }> = {
       border-radius: 999px;
     }
     .tag--red { color: #9c2f25; background: #fde8e6; }
+    .tag--red-bright { color: #dc2626; background: #fee2e2; }
     .tag--amber { color: #7a4f00; background: #fff1d6; }
     .tag--blue { color: #1f4f93; background: #e0ecfb; }
     .tag--purple { color: #5b3a99; background: #efe6fb; }
