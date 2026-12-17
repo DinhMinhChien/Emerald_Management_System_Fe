@@ -1,5 +1,7 @@
-import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, ElementRef, inject, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 
 /** Khung chung phía Ban quản lý: thanh bên và vùng nội dung. */
@@ -24,15 +26,21 @@ import { AuthService } from '../../core/auth.service';
           <button class="link" type="button" (click)="logout()">Đăng xuất</button>
         </div>
       </nav>
-      <main class="content">
+      <main #content class="content">
         <router-outlet />
       </main>
     </div>
   `,
   styles: `
+    :host {
+      display: block;
+    }
+
     .shell {
       display: flex;
-      min-height: 100vh;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
     }
 
     .sidebar {
@@ -41,6 +49,7 @@ import { AuthService } from '../../core/auth.service';
       flex-direction: column;
       gap: 6px;
       padding: 20px 18px;
+      overflow-y: auto;
       background: var(--surface);
       border-right: 1px solid var(--line-soft);
     }
@@ -90,6 +99,8 @@ import { AuthService } from '../../core/auth.service';
     .content {
       flex: 1;
       min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
       padding: 24px 28px;
     }
 
@@ -102,6 +113,7 @@ import { AuthService } from '../../core/auth.service';
         flex: none;
         flex-flow: row wrap;
         align-items: center;
+        overflow-y: visible;
         border-right: 0;
         border-bottom: 1px solid var(--line-soft);
       }
@@ -123,6 +135,7 @@ import { AuthService } from '../../core/auth.service';
 export class ManagerShell {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly content = viewChild<ElementRef<HTMLElement>>('content');
 
   protected readonly nav = [
     { path: 'dashboard', label: 'Tổng quan' },
@@ -131,6 +144,24 @@ export class ManagerShell {
     { path: 'invoices', label: 'Hóa đơn' },
     { path: 'incidents', label: 'Sự cố' },
   ];
+
+  constructor() {
+    let lastPath = this.router.url.split(/[?#]/)[0];
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe((event) => {
+        const nextPath = event.urlAfterRedirects.split(/[?#]/)[0];
+        if (nextPath !== lastPath) {
+          lastPath = nextPath;
+          if (!event.urlAfterRedirects.includes('#')) {
+            this.content()?.nativeElement.scrollTo({ top: 0 });
+          }
+        }
+      });
+  }
 
   protected logout(): void {
     this.auth.logout().subscribe({

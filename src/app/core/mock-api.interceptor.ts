@@ -93,6 +93,12 @@ const ACCOUNT_URL = /^\/api\/v1\/manager\/residents\/([^/]+)\/account\/(reset-pa
 const ADD_VEHICLE_URL = /^\/api\/v1\/manager\/apartments\/([^/]+)\/vehicles$/;
 const MOVE_OUT_URL = /^\/api\/v1\/manager\/residencies\/([^/]+)\/move-out$/;
 
+const pageParam = (req: { params: { get(name: string): string | null } }, fallback = 1): number =>
+  Number(req.params.get('page') ?? req.params.get('pageNumber')) || fallback;
+
+const sizeParam = (req: { params: { get(name: string): string | null } }, fallback = 20): number =>
+  Number(req.params.get('size') ?? req.params.get('pageSize')) || fallback;
+
 export const mockApiInterceptor: HttpInterceptorFn = (req, next) => {
   if (req.method === 'GET') {
     const match = APARTMENT_URL.exec(req.url);
@@ -214,8 +220,31 @@ export const mockApiInterceptor: HttpInterceptorFn = (req, next) => {
       const { username, password } = req.body as { username: string; password: string };
       if (username === 'khoa') return fail(403);
       const account = ACCOUNTS[username];
-      return account && password === '123456' ? ok(account) : fail(401);
+      return account && password === '123456'
+        ? ok({ access_token: `mock:${username}`, refresh_token: `mock:${username}` })
+        : fail(401);
     }
+    case 'GET /api/v1/me': {
+      const match = /^Bearer mock:(.+)$/.exec(req.headers.get('Authorization') ?? '');
+      const account = match ? ACCOUNTS[match[1]] : undefined;
+      return account
+        ? ok({
+            role: account.role,
+            fullName: account.fullName,
+            apartmentCode: account.apartmentCode ?? null,
+            mustChangePassword: account.mustChangePassword,
+          })
+        : fail(401);
+    }
+    case 'POST /api/v1/auth/refresh': {
+      const { refreshToken } = req.body as { refreshToken?: string };
+      const match = /^mock:(.+)$/.exec(refreshToken ?? '');
+      return match && ACCOUNTS[match[1]]
+        ? ok({ access_token: refreshToken, refresh_token: refreshToken })
+        : fail(401);
+    }
+    case 'POST /api/v1/auth/logout':
+      return ok('');
     case 'POST /api/v1/me/change-password': {
       const { currentPassword } = req.body as { currentPassword: string };
       return currentPassword === '123456' ? ok(null) : fail(400);
@@ -230,8 +259,8 @@ export const mockApiInterceptor: HttpInterceptorFn = (req, next) => {
           towerId: req.params.get('towerId') ?? '',
           status: req.params.get('status') ?? '',
           q: req.params.get('q') ?? '',
-          page: Number(req.params.get('page')) || 1,
-          size: Number(req.params.get('size')) || 20,
+          page: pageParam(req, 1),
+          size: sizeParam(req, 20),
         }),
       );
     case 'GET /api/v1/manager/invoices/summary':
@@ -255,7 +284,7 @@ export const mockApiInterceptor: HttpInterceptorFn = (req, next) => {
     case 'GET /api/v1/manager/billing-periods/available-months':
       return ok(availableMonths());
     case 'GET /api/v1/manager/billing-periods/preview':
-      return ok(previewPeriod(Number(req.params.get('page')) || 1, Number(req.params.get('size')) || 10));
+      return ok(previewPeriod(pageParam(req, 1), sizeParam(req, 10)));
     case 'GET /api/v1/manager/fee-tariffs/current':
       return ok(MOCK_TARIFFS);
     case 'POST /api/v1/manager/billing-periods': {
@@ -270,8 +299,8 @@ export const mockApiInterceptor: HttpInterceptorFn = (req, next) => {
           towerId: req.params.get('towerId') ?? '',
           status: req.params.get('status') ?? '',
           apartmentId: req.params.get('apartmentId') ?? '',
-          page: Number(req.params.get('page')) || 1,
-          size: Number(req.params.get('size')) || 20,
+          page: pageParam(req, 1),
+          size: sizeParam(req, 20),
         }),
       );
     case 'GET /api/v1/manager/incidents/summary':
@@ -293,8 +322,8 @@ export const mockApiInterceptor: HttpInterceptorFn = (req, next) => {
       return ok(
         listResidents({
           q: req.params.get('q') ?? '',
-          page: Number(req.params.get('page')) || 1,
-          size: Number(req.params.get('size')) || 20,
+          page: pageParam(req, 1),
+          size: sizeParam(req, 20),
         }),
       );
     case 'POST /api/v1/manager/residents/heads': {
@@ -328,8 +357,8 @@ export const mockApiInterceptor: HttpInterceptorFn = (req, next) => {
           towerId: req.params.get('towerId') ?? '',
           status: req.params.get('status') ?? '',
           hasHead: req.params.get('hasHead') ?? '',
-          page: Number(req.params.get('page')) || 1,
-          size: Number(req.params.get('size')) || 20,
+          page: pageParam(req, 1),
+          size: sizeParam(req, 20),
         }),
       );
     default:
