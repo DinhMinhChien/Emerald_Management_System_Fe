@@ -2,6 +2,8 @@
 
 Giao diện Angular cho hệ thống quản lý chung cư Emerald, dựng theo mockup đã chốt. Hiện có: **Đăng nhập**, **Đặt mật khẩu mới** (lần đăng nhập đầu tiên) **Tổng quan** (phía Ban quản lý, kèm thanh bên), **Căn hộ – Danh sách** năm tab của chi tiết căn hộ (**Tổng quan, Cư trú, Phương tiện, Hóa đơn, Sự cố**) ba hộp thoại của căn hộ (**Thêm căn hộ**, **Thêm phương tiện**, **Ghi nhận chuyển đi** dùng chung cho thành viên và chủ hộ), phần **Hóa đơn** (**Thống kê** với số tổng hợp và thống kê theo tháng từ API, **Danh sách hóa đơn**, **Tạo hóa đơn tháng**, **Chi tiết** kèm ghi nhận thanh toán cho cả hóa đơn chưa và đã thanh toán, hộp thoại **Hủy hóa đơn**), phần **Cổng cư dân** (**Trang chủ**, **Hóa đơn**, **Yêu cầu sự cố** kèm thông báo sau khi gửi, **Gửi yêu cầu**, **Chi tiết yêu cầu** cho mọi trạng thái, **Hồ sơ của tôi**, **Thêm thành viên**, **Đổi mật khẩu**), phần **Sự cố** (**Danh sách**, **Chi tiết** cho cả 5 trạng thái, hộp thoại **BQL tạo thay cư dân**), và phần **Cư dân**: **Danh sách**, **Hồ sơ**, hộp thoại **Thêm chủ hộ**, **Chỉnh sửa hồ sơ**, **Đặt lại mật khẩu / Khóa tài khoản**.
 
+
+
 ## Chạy thử
 
 Cần Node.js 22.12 trở lên (Angular 22 yêu cầu).
