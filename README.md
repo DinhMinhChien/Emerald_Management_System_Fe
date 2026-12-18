@@ -4,7 +4,7 @@ Giao diện Angular cho hệ thống quản lý chung cư Emerald, dựng theo m
 
 
 
-## Chạy thử
+## Chạy thử.......
 
 Cần Node.js 22.12 trở lên (Angular 22 yêu cầu).
 
