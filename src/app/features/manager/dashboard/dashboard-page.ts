@@ -50,17 +50,7 @@ export class DashboardPage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (d) => {
-          this.data.set({
-            ...d,
-            recentInvoices: [
-              { id: 'mock-1', apartmentCode: 'A-1205', residentName: 'Nguyễn Văn A', totalAmount: 1905000, displayStatus: 'PENDING' },
-              { id: 'mock-2', apartmentCode: 'B-0803', residentName: 'Trần Thị B', totalAmount: 2115000, displayStatus: 'PENDING' },
-              { id: 'mock-3', apartmentCode: 'C-1510', residentName: 'Lê Văn C', totalAmount: 1968000, displayStatus: 'OVERDUE' },
-              { id: 'mock-4', apartmentCode: 'A-0902', residentName: 'Phạm Minh D', totalAmount: 1850000, displayStatus: 'PAID' },
-              { id: 'mock-5', apartmentCode: 'D-2207', residentName: 'Hoàng Thị E', totalAmount: 2240000, displayStatus: 'PENDING' },
-              { id: 'mock-6', apartmentCode: 'B-1104', residentName: 'Võ Quốc F', totalAmount: 1985000, displayStatus: 'PAID' },
-            ],
-          });
+          this.data.set(d);
           this.loading.set(false);
         },
         error: () => {
