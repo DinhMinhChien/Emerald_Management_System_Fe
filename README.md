@@ -13,7 +13,7 @@ npm install
 npm start
 ```
 
-Mở http://localhost:4200.
+Mở http://localhost:4300.
 
 ## Deploy frontend lên Render
 
